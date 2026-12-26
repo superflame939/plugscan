@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Fixed: `plugscan rules | head` and other readers that stop early no longer print an EPIPE error. The exit code still carries the verdict.
+- RC4-encoded obfuscator.io string tables are now undone, without running any of the plugin's code. A token stealer hidden this way goes from suspicious to dangerous, with the hidden lines shown.
+- Tables that mix encodings (one decoder each for plain, base64 and RC4) are read with all their decoders, not only the first.
+- A table inside a bundle's outer function no longer has that outer function mistaken for its decoder.
 
 ## 0.1.0 (2026-12-26)
 

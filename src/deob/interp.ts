@@ -1,34 +1,33 @@
 // The restricted interpreter used by D4 to undo obfuscator.io string tables without running code.
-// It understands array literals, push/shift rotation, parseInt, arithmetic and string indexing,
+// It understands array literals, push/shift rotation, parseInt, arithmetic, string indexing
+// and the table's own base64 and RC4 encodings,
 // and nothing else: no globals, require, timers, network or file system. It has a step cap.
 import type * as t from '@babel/types';
 import { evalConst, type ConstVal, type Eval } from './const.js';
+import { obfBase64, obfRc4 } from './rc4.js';
 
 export const STEP_CAP = 100_000;
+/** Characters one table may decode in total, so that huge strings with many calls can't stall a scan. */
+export const DECODE_CAP = 20_000_000;
 
-export type Encoding = 'plain' | 'base64';
+export type Encoding = 'plain' | 'base64' | 'rc4';
 
-export interface Table {
-  strings: string[];
+/** How one decoder function reads the table. A table can have one decoder per encoding. */
+export interface Decoder {
   offset: number;
   encoding: Encoding;
 }
 
-const OBF_B64 = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';
-
-/** obfuscator.io's base64 uses a lowercase-first alphabet; swapping case gives standard base64. */
-export function obfBase64(s: string): string | null {
-  if (![...s].every((c) => OBF_B64.includes(c))) return null;
-  const std = [...s].map((c) => (c >= 'a' && c <= 'z' ? c.toUpperCase() : c >= 'A' && c <= 'Z' ? c.toLowerCase() : c)).join('');
-  return Buffer.from(std, 'base64').toString('utf8');
-}
-
-export function lookup(table: Table, index: ConstVal): string | undefined {
-  const i = Number(index) - table.offset;
-  if (!Number.isInteger(i) || i < 0 || i >= table.strings.length) return undefined;
-  const raw = table.strings[i];
-  if (table.encoding === 'plain') return raw;
-  return obfBase64(raw) ?? undefined;
+/** The string a decoder returns for these arguments: (index), or (index, key) for RC4. */
+export function lookup(r: Resolver, d: Decoder, index: ConstVal, key: ConstVal): string | undefined {
+  const i = Number(index) - d.offset;
+  if (!Number.isInteger(i) || i < 0 || i >= r.strings.length) return undefined;
+  const raw = r.strings[i];
+  if (d.encoding === 'plain') return raw;
+  r.budget.chars -= raw.length + (d.encoding === 'rc4' ? 256 : 0);
+  if (r.budget.chars < 0) return undefined;
+  if (d.encoding === 'base64') return obfBase64(raw) ?? undefined;
+  return typeof key === 'string' ? obfRc4(raw, key) ?? undefined : undefined;
 }
 
 export interface Wrapper {
@@ -38,17 +37,18 @@ export interface Wrapper {
 }
 
 export interface Resolver {
-  table: Table;
-  decoders: Set<string>;
+  strings: string[];
+  decoders: Map<string, Decoder>;
   wrappers: Map<string, Wrapper>;
-  budget: { steps: number };
+  budget: { steps: number; chars: number };
 }
 
 /** Evaluate a decoder or wrapper call with constant arguments. */
 export function resolveCall(r: Resolver, name: string, args: ConstVal[], depth = 0): Eval {
   if (depth > 20 || --r.budget.steps < 0) return { ok: false };
-  if (r.decoders.has(name)) {
-    const s = lookup(r.table, args[0]);
+  const d = r.decoders.get(name);
+  if (d) {
+    const s = lookup(r, d, args[0], args[1]);
     return s === undefined ? { ok: false } : { ok: true, value: s };
   }
   const w = r.wrappers.get(name);
@@ -81,12 +81,12 @@ export function evalWith(r: Resolver, node: t.Node): Eval {
  * the way obfuscator.io's self-check loop does. Returns false if it never matches within the cap.
  */
 export function rotateUntil(r: Resolver, checksum: t.Expression, target: number): boolean {
-  const n = r.table.strings.length;
+  const n = r.strings.length;
   for (let i = 0; i <= n; i++) {
     const e = evalWith(r, checksum);
     if (r.budget.steps < 0) return false;
     if (e.ok && e.value === target) return true;
-    r.table.strings.push(r.table.strings.shift()!);
+    r.strings.push(r.strings.shift()!);
   }
   return false;
 }
