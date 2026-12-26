@@ -1,0 +1,6 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+// Client mod installer. The hunting rule matches this on purpose; the stealer rules must not.
+const target = 'modules/discord_desktop_core/index.js';
+const stub = `require("examplemod.asar");\nmodule.exports = require("./core.asar");`;
+fs.writeFileSync(target, stub);

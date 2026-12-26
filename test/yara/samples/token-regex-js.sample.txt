@@ -1,0 +1,5 @@
+// Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+// describe. The functions are empty and nothing here works if run. Not a real catch.
+const FOLDER = 'example.invalid/Local Storage/leveldb';
+const SHAPES = [/[\w-]{24}\.[\w-]{6}\.[\w-]{27}/g, /mfa\.[\w-]{84}/g];
+function search() { throw new Error('left out on purpose'); }

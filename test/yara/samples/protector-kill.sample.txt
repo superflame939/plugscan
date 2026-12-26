@@ -1,0 +1,7 @@
+# Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+# describe. The functions are empty and nothing here works if run. Not a real catch.
+FILES = ["DiscordTokenProtector.exe", "ProtectionPayload.dll", "secure.dat"]
+
+def clear():
+    # the real thing would call os.remove on each
+    raise NotImplementedError

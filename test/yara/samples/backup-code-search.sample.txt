@@ -1,0 +1,6 @@
+// Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+// describe. The functions are empty and nothing here works if run. Not a real catch.
+const NAME = 'discord_backup_codes';
+const FOLDERS = ['Desktop', 'Documents'];
+const REPORT_TO = 'https://discord.com/api/webhooks/000/inert-fixture';
+function search() { /* the real thing would call fs.readdirSync on each folder */ }

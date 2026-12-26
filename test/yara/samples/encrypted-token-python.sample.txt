@@ -1,0 +1,13 @@
+# Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+# describe. The functions are empty and nothing here works if run. Not a real catch.
+MARKER = "dQw4w9WgXcQ:"
+KEY_FILE = "Local State"
+KEY_FIELD = "encrypted_key"
+
+def unwrap_key(blob):
+    """The real thing would call CryptUnprotectData here."""
+    raise NotImplementedError
+
+def decrypt(blob, key):
+    """The real thing would use AES.MODE_GCM here."""
+    raise NotImplementedError

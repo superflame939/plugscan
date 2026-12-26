@@ -1,0 +1,208 @@
+{
+  "note": "Honest packages that share words with token stealers: Discord and Telegram clients, browser automation, cookie readers, Electron tools, secret scanners. Picked before the rules were run on them. Downloaded and read, never installed or run.",
+  "packages": [
+    {
+      "name": "discord.js",
+      "registry": "npm",
+      "version": "14.29.0",
+      "url": "https://registry.npmjs.org/discord.js/-/discord.js-14.29.0.tgz",
+      "sha256": "ea5d07df544309cb06ebec5323e4879ffee743e8185ecbe4597cf4e13dc74cf1"
+    },
+    {
+      "name": "discord-api-types",
+      "registry": "npm",
+      "version": "0.38.65",
+      "url": "https://registry.npmjs.org/discord-api-types/-/discord-api-types-0.38.65.tgz",
+      "sha256": "c42eccab0cc3805b3c0cbba57ea352e41549b6ba3bfaafd9473affa2c53f244a"
+    },
+    {
+      "name": "discord.js-selfbot-v13",
+      "registry": "npm",
+      "version": "3.7.1",
+      "url": "https://registry.npmjs.org/discord.js-selfbot-v13/-/discord.js-selfbot-v13-3.7.1.tgz",
+      "sha256": "2230d106c1574908037cd7c5f17bfc8723937a012fde3a4451c5ff8a42547236"
+    },
+    {
+      "name": "discord-webhook-node",
+      "registry": "npm",
+      "version": "1.1.8",
+      "url": "https://registry.npmjs.org/discord-webhook-node/-/discord-webhook-node-1.1.8.tgz",
+      "sha256": "46a4d7d2538e82e573dab7b86c65dc24af5ad35de8ca8bb4621f5ae2dda320ce"
+    },
+    {
+      "name": "discord-rpc",
+      "registry": "npm",
+      "version": "4.0.1",
+      "url": "https://registry.npmjs.org/discord-rpc/-/discord-rpc-4.0.1.tgz",
+      "sha256": "8f25f9d3d240a4811c2a0bf09a2829e400135379b9226be702d8b2ec15732fc9"
+    },
+    {
+      "name": "eris",
+      "registry": "npm",
+      "version": "0.18.0",
+      "url": "https://registry.npmjs.org/eris/-/eris-0.18.0.tgz",
+      "sha256": "4f0156044150530c00f120dfedc7a99de24fecc252fc6599f9e175e764a71e72"
+    },
+    {
+      "name": "oceanic.js",
+      "registry": "npm",
+      "version": "1.16.0",
+      "url": "https://registry.npmjs.org/oceanic.js/-/oceanic.js-1.16.0.tgz",
+      "sha256": "3b6c4dfd9235c1552a67997bf4153bf8474d1d145e5fbc52382c1876fdb14196"
+    },
+    {
+      "name": "puppeteer-core",
+      "registry": "npm",
+      "version": "26.3.0",
+      "url": "https://registry.npmjs.org/puppeteer-core/-/puppeteer-core-26.3.0.tgz",
+      "sha256": "18f5b7f5574b916b8a88cf5913682ac928a672a119a80063570cb132aba01fb7"
+    },
+    {
+      "name": "playwright-core",
+      "registry": "npm",
+      "version": "1.66.1",
+      "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz",
+      "sha256": "278b23535e0c0047aba3e773dc6733320afcc029d045664ee56b6e0d272ec743"
+    },
+    {
+      "name": "chrome-remote-interface",
+      "registry": "npm",
+      "version": "0.34.0",
+      "url": "https://registry.npmjs.org/chrome-remote-interface/-/chrome-remote-interface-0.34.0.tgz",
+      "sha256": "9177902ab13f2e131d361b4269506416ffa26e8776d4ecaec88b929887eed2da"
+    },
+    {
+      "name": "devtools-protocol",
+      "registry": "npm",
+      "version": "0.0.1781925",
+      "url": "https://registry.npmjs.org/devtools-protocol/-/devtools-protocol-0.0.1781925.tgz",
+      "sha256": "24f13ca9c74ba66860f1062fa162f0fb74deac455ed4d3be21dee5a9c5cf82f2"
+    },
+    {
+      "name": "@primno/dpapi",
+      "registry": "npm",
+      "version": "2.0.1",
+      "url": "https://registry.npmjs.org/@primno/dpapi/-/dpapi-2.0.1.tgz",
+      "sha256": "b89c4766a2dd734f45335900b8154d913fd7362a0b03f278708048ffb905f9f6"
+    },
+    {
+      "name": "classic-level",
+      "registry": "npm",
+      "version": "3.0.0",
+      "url": "https://registry.npmjs.org/classic-level/-/classic-level-3.0.0.tgz",
+      "sha256": "d9e6af24197bcc8a4575c89df3d6d3aab8be0b182d26d0ee80355d4c8ee442d7"
+    },
+    {
+      "name": "telegraf",
+      "registry": "npm",
+      "version": "4.16.3",
+      "url": "https://registry.npmjs.org/telegraf/-/telegraf-4.16.3.tgz",
+      "sha256": "5015432a219a2362a71c5e84b70c2926d572ed618fb67cee080d11380a43861c"
+    },
+    {
+      "name": "node-telegram-bot-api",
+      "registry": "npm",
+      "version": "2.5.0",
+      "url": "https://registry.npmjs.org/node-telegram-bot-api/-/node-telegram-bot-api-2.5.0.tgz",
+      "sha256": "df9a5598cddb96e3fb815fc6d928d783e27c1a34da0b504f354788228f7b4721"
+    },
+    {
+      "name": "chrome-cookies-secure",
+      "registry": "npm",
+      "version": "4.0.0",
+      "url": "https://registry.npmjs.org/chrome-cookies-secure/-/chrome-cookies-secure-4.0.0.tgz",
+      "sha256": "052dff1e38da356826e7e0d66b2108eb1cbcca5c66e42e7f48b7ee63098f87b7"
+    },
+    {
+      "name": "@electron/asar",
+      "registry": "npm",
+      "version": "4.3.4",
+      "url": "https://registry.npmjs.org/@electron/asar/-/asar-4.3.4.tgz",
+      "sha256": "d8f0da1c5ebd1a9420e6200d13529f6f94917a0a199fd438873edf25251b8491"
+    },
+    {
+      "name": "electron-updater",
+      "registry": "npm",
+      "version": "6.8.11",
+      "url": "https://registry.npmjs.org/electron-updater/-/electron-updater-6.8.11.tgz",
+      "sha256": "f1344e79b420da2c390761ffedee2668ca9baf1792786df966ffefce6845e1b2"
+    },
+    {
+      "name": "electron-store",
+      "registry": "npm",
+      "version": "12.0.0",
+      "url": "https://registry.npmjs.org/electron-store/-/electron-store-12.0.0.tgz",
+      "sha256": "a1b9e53f2198ad6233b1d58667e92057d9b9d931f5237b24e2e5f5f4f1290170"
+    },
+    {
+      "name": "@vencord/types",
+      "registry": "npm",
+      "version": "1.15.19",
+      "url": "https://registry.npmjs.org/@vencord/types/-/types-1.15.19.tgz",
+      "sha256": "393ba595043a5374f157739b7bb880cf93253e5eeec7e3f76619735313c41206"
+    },
+    {
+      "name": "@secretlint/secretlint-rule-preset-recommend",
+      "registry": "npm",
+      "version": "13.1.0",
+      "url": "https://registry.npmjs.org/@secretlint/secretlint-rule-preset-recommend/-/secretlint-rule-preset-recommend-13.1.0.tgz",
+      "sha256": "591ab0c5f89a3c635b952b5fa4bc801b6d595f8a2b22f41694cbe7ef705be440"
+    },
+    {
+      "name": "@ghostery/adblocker-electron",
+      "registry": "npm",
+      "version": "2.20.3",
+      "url": "https://registry.npmjs.org/@ghostery/adblocker-electron/-/adblocker-electron-2.20.3.tgz",
+      "sha256": "232b44f4002a3e47934d88bd7cc92830e486c00c9a82cfbd78a4b75d48c067b9"
+    },
+    {
+      "name": "electron-context-menu",
+      "registry": "npm",
+      "version": "5.1.0",
+      "url": "https://registry.npmjs.org/electron-context-menu/-/electron-context-menu-5.1.0.tgz",
+      "sha256": "fc10b0e7356b209700b37b870caa3d6342c9bb749de9a0e43d6f95b8f9a7c4f6"
+    },
+    {
+      "name": "browser-cookie3",
+      "registry": "pypi",
+      "version": "0.20.1",
+      "url": "https://files.pythonhosted.org/packages/e0/e1/652adea0ce25948e613ef78294c8ceaf4b32844aae00680d3a1712dde444/browser_cookie3-0.20.1.tar.gz",
+      "sha256": "6d8d0744bf42a5327c951bdbcf77741db3455b8b4e840e18bab266d598368a12"
+    },
+    {
+      "name": "discord.py",
+      "registry": "pypi",
+      "version": "2.7.1",
+      "url": "https://files.pythonhosted.org/packages/ef/57/9a2d9abdabdc9db8ef28ce0cf4129669e1c8717ba28d607b5ba357c4de3b/discord_py-2.7.1.tar.gz",
+      "sha256": "24d5e6a45535152e4b98148a9dd6b550d25dc2c9fb41b6d670319411641249da"
+    },
+    {
+      "name": "detect-secrets",
+      "registry": "pypi",
+      "version": "1.5.0",
+      "url": "https://files.pythonhosted.org/packages/69/67/382a863fff94eae5a0cf05542179169a1c49a4c8784a9480621e2066ca7d/detect_secrets-1.5.0.tar.gz",
+      "sha256": "6bb46dcc553c10df51475641bb30fd69d25645cc12339e46c824c1e0c388898a"
+    },
+    {
+      "name": "pycookiecheat",
+      "registry": "pypi",
+      "version": "0.8.0",
+      "url": "https://files.pythonhosted.org/packages/d0/12/0518335164660fcd6aaeee74b7db2f255cf7d1941721c915473e6322cc1e/pycookiecheat-0.8.0.tar.gz",
+      "sha256": "77bddb394a009e42483ed3808381f46e5c27fe2973dbb7dddec57a0573faa238"
+    },
+    {
+      "name": "discord-webhook",
+      "registry": "pypi",
+      "version": "1.4.1",
+      "url": "https://files.pythonhosted.org/packages/89/35/4837053ab7d781983c2dce787c5dda42918c3b2936ccadf4e097057ca29a/discord_webhook-1.4.1.tar.gz",
+      "sha256": "2913c3ccb216e7d82911f96296f78b6b28b68a6f33a6fa5a61fc2da697b34a4d"
+    },
+    {
+      "name": "python-telegram-bot",
+      "registry": "pypi",
+      "version": "22.8",
+      "url": "https://files.pythonhosted.org/packages/ba/77/153517bb1ac1bba670c6fb1dbf09e1fd0730494b1705934e715391413a0d/python_telegram_bot-22.8.tar.gz",
+      "sha256": "f9d3847fcb23ee603477e442800b33bb4adf851a73e0619d2050be879decf1ef"
+    }
+  ]
+}

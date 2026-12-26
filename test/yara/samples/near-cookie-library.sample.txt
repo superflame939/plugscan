@@ -1,0 +1,8 @@
+# Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+# stealer for an honest reason, and no DiscordStealer_ rule should match it.
+"""Reads the user's own Chrome cookies for a download tool."""
+FILES = ["Local State", "Network/Cookies"]
+FIELD = "encrypted_key"
+
+def key():
+    """win32crypt.CryptUnprotectData, then AES.MODE_GCM"""

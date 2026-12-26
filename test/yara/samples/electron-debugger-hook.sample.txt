@@ -1,0 +1,7 @@
+// Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+// describe. The functions are empty and nothing here works if run. Not a real catch.
+// Discord client payload shape: BrowserWindow, then the DevTools debugger.
+const METHODS = ['Network.getResponseBody', 'Network.getRequestPostData'];
+const WATCH = ['/mfa/totp', '/mfa/codes-verification', 'paypal_accounts'];
+const FIELDS = ['card[number]', 'card[cvc]'];
+function attach() { throw new Error('left out on purpose'); }

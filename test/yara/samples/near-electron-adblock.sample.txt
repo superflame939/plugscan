@@ -1,0 +1,5 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+const { session, BrowserWindow } = require('electron');
+session.defaultSession.webRequest.onBeforeRequest({ urls: ['*://ads.example.invalid/*'] }, (d, done) => done({ cancel: true }));
+const pages = ['https://discord.com/app', 'https://discord.com/api/v9/auth/login'];

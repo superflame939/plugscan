@@ -1,0 +1,6 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+import { ClassicLevel } from 'classic-level';
+const db = new ClassicLevel('./data/leveldb');
+const version = /[\w-]{2}\.[\w-]{6}\.[\w-]{27}/;
+await db.put('note', 'mfa is on');

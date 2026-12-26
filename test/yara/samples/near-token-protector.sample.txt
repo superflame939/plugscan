@@ -1,0 +1,6 @@
+# Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+# stealer for an honest reason, and no DiscordStealer_ rule should match it.
+"""The protection tool's own file list. It checks the files and removes nothing."""
+FILES = ["DiscordTokenProtector.exe", "ProtectionPayload.dll", "secure.dat"]
+BLOCKED = ["api/webhooks"]
+CLIENT = "BetterDiscord"
