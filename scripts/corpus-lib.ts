@@ -5,6 +5,8 @@ import { gunzipSync } from 'node:zlib';
 export interface Entry {
   name: string;
   group: 'plugin' | 'theme' | 'control';
+  /** Which sample the file belongs to; see BENCHMARKS.md. */
+  set: 'npm' | 'main' | 'held-out' | 'store';
   file: string; // name under corpus-cache/
   source: string; // where it came from (store page, repo URL or npm package)
   url: string; // what fetch-corpus downloads
@@ -22,6 +24,12 @@ export interface Manifest {
 }
 
 export const sha256 = (b: Buffer | string) => createHash('sha256').update(b).digest('hex');
+
+/** The commit a GitHub file address is pinned to, or null if it names a branch or tag. */
+export function commitFrom(url: string | undefined): string | null {
+  const m = url && /^https:\/\/(?:github\.com\/[^/]+\/[^/]+\/(?:blob|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/([0-9a-f]{40})\//.exec(url);
+  return m ? m[1] : null;
+}
 
 /** Read one file out of a .tgz without extracting anything else. */
 export function fileFromTgz(tgz: Buffer, want: string): Buffer | null {

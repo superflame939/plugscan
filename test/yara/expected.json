@@ -1,0 +1,128 @@
+{
+  "samples": [
+    {
+      "file": "encrypted-token-python.sample.txt",
+      "rules": [
+        "DiscordStealer_Encrypted_Token_Decrypt"
+      ]
+    },
+    {
+      "file": "token-regex-js.sample.txt",
+      "rules": [
+        "DiscordStealer_Token_Regex_Over_Storage"
+      ]
+    },
+    {
+      "file": "token-regex-python.sample.txt",
+      "rules": [
+        "DiscordStealer_Token_Regex_Over_Storage"
+      ]
+    },
+    {
+      "file": "client-sweep.sample.txt",
+      "rules": [
+        "DiscordStealer_Client_Sweep_With_Sink"
+      ]
+    },
+    {
+      "file": "core-injector.sample.txt",
+      "rules": [
+        "DiscordStealer_Core_Injector",
+        "Discord_Core_Module_Writer"
+      ]
+    },
+    {
+      "file": "core-writer-no-webhook.sample.txt",
+      "rules": [
+        "Discord_Core_Module_Writer"
+      ]
+    },
+    {
+      "file": "electron-webrequest-hook.sample.txt",
+      "rules": [
+        "DiscordStealer_Electron_Credential_Hook",
+        "DiscordStealer_QR_Login_Block"
+      ]
+    },
+    {
+      "file": "electron-debugger-hook.sample.txt",
+      "rules": [
+        "DiscordStealer_Electron_Credential_Hook"
+      ]
+    },
+    {
+      "file": "account-value-report.sample.txt",
+      "rules": [
+        "DiscordStealer_Account_Value_Report"
+      ]
+    },
+    {
+      "file": "protector-kill.sample.txt",
+      "rules": [
+        "DiscordStealer_Protection_Bypass"
+      ]
+    },
+    {
+      "file": "betterdiscord-patch.sample.txt",
+      "rules": [
+        "DiscordStealer_Protection_Bypass"
+      ]
+    },
+    {
+      "file": "backup-code-search.sample.txt",
+      "rules": [
+        "DiscordStealer_Backup_Code_Search"
+      ]
+    },
+    {
+      "file": "near-rickroll.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-cookie-library.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-secret-scanner.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-leveldb-app.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-cleaner.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-mod-installer.sample.txt",
+      "rules": [
+        "Discord_Core_Module_Writer"
+      ]
+    },
+    {
+      "file": "near-electron-adblock.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-qr-login-client.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-api-docs.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-webhook-notifier.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-token-protector.sample.txt",
+      "rules": []
+    },
+    {
+      "file": "near-backup-help.sample.txt",
+      "rules": []
+    }
+  ]
+}

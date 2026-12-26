@@ -23,7 +23,9 @@ export const ps007: Rule = {
       const unres = d.unresolved.filter((u) => !u.reason.startsWith('string table'));
       for (const u of unres.slice(0, 20)) ctx.emit(null, { severity: 'suspicious', reason: `unresolved: ${u.reason}` }, u);
       if (unres.length > 20) ctx.emit(null, { severity: 'suspicious', reason: `${unres.length - 20} more unresolved spots` }, unres[20]);
-      for (const e of d.evalSites.filter((x) => !x.trivial).slice(0, 20)) {
+      // A lone require() written out in plain sight hides nothing, and the other rules see the module.
+      const plain = (x: { bareRequire?: string }) => !!x.bareRequire && ctx.originalSource.includes(x.bareRequire);
+      for (const e of d.evalSites.filter((x) => !x.trivial && !plain(x)).slice(0, 20)) {
         ctx.emit(null, { severity: 'suspicious', reason: `code hidden inside eval/Function (layer ${e.layer})` }, e);
       }
     }

@@ -63,7 +63,8 @@ export function describe(path: NodePath, depth = 0): string {
     return `${describe(path.get('object') as NodePath, depth + 1)}.${p}`;
   }
   if (n.type === 'CallExpression' || n.type === 'OptionalCallExpression') {
-    return `${describe(path.get('callee') as NodePath, depth + 1)}()`;
+    const lazy = lazyModule(path.get('callee') as NodePath, depth);
+    return lazy ?? `${describe(path.get('callee') as NodePath, depth + 1)}()`;
   }
   if (n.type === 'ParenthesizedExpression') return describe(path.get('expression') as NodePath, depth + 1);
   if (n.type === 'SequenceExpression') {
@@ -71,6 +72,23 @@ export function describe(path: NodePath, depth = 0): string {
     return describe(exprs[exprs.length - 1], depth + 1);
   }
   return '?';
+}
+
+/** For a call to a local wrapper such as `const fs = () => require('fs')`, the module it returns. */
+function lazyModule(callee: NodePath, depth: number): string | null {
+  if (!callee.isIdentifier()) return null;
+  const b = callee.scope.getBinding(callee.node.name);
+  if (!b) return null;
+  const fn = b.path.isVariableDeclarator() ? (b.path as NodePath<t.VariableDeclarator>).get('init') as NodePath : b.path as NodePath;
+  if (!fn.node || !fn.isFunction()) return null;
+  let ret = fn.get('body') as NodePath;
+  if (ret.isBlockStatement()) {
+    const last = ret.get('body').at(-1);
+    if (!last?.isReturnStatement() || !last.node.argument) return null;
+    ret = last.get('argument') as NodePath;
+  }
+  const d = describe(ret, depth + 1);
+  return d.startsWith('mod:') ? d : null;
 }
 
 /** Evaluate to a constant, following const-like variable bindings a few levels deep. */

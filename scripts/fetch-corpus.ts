@@ -3,27 +3,23 @@
 //
 //   npm run corpus:fetch              download what the manifest lists and check SHA-256
 //   npm run corpus:fetch -- --refresh-store 40 15
-//                                     rebuild the plugin/theme part of the manifest from the
+//                                     add (or rebuild) a 'store' set in the manifest: the
 //                                     BetterDiscord store's top addons by downloads
 //
 // Downloaded files are only read by the scanner. Nothing here runs them.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { type Entry, type Manifest, download, fileFromTgz, sha256 } from './corpus-lib.js';
+import { basename, join } from 'node:path';
+import { type Entry, type Manifest, commitFrom, download, fileFromTgz, sha256 } from './corpus-lib.js';
 
 const MANIFEST = 'test/corpus/manifest.json';
 const CACHE = 'corpus-cache';
-// FILL: confirm this endpoint and its field names; it could not be reached from the build machine.
-const STORE_API = 'https://api.betterdiscord.app/v2/store/addons';
+// Same address BetterDiscord's own client uses (src/betterdiscord/data/web.ts).
+const STORE_API = 'https://api.betterdiscord.app/v3/store/addons';
+const PARALLEL = 8;
 
 interface StoreAddon {
   id: number; name: string; file_name: string; type: string; version?: string;
   downloads?: number; latest_source_url?: string;
-}
-
-function commitFrom(url: string | undefined): string | null {
-  const m = url && /github\.com\/[^/]+\/[^/]+\/(?:blob|raw)\/([0-9a-f]{40})\//.exec(url);
-  return m ? m[1] : null;
 }
 
 async function refreshStore(m: Manifest, plugins: number, themes: number): Promise<void> {
@@ -33,14 +29,15 @@ async function refreshStore(m: Manifest, plugins: number, themes: number): Promi
   const store: Entry[] = [...top('plugin', plugins), ...top('theme', themes)].map((a) => ({
     name: a.name,
     group: a.type === 'theme' ? 'theme' : 'plugin',
-    file: a.file_name,
+    set: 'store',
+    file: `store-${a.id}-${basename(a.file_name)}`,
     source: a.latest_source_url ?? `betterdiscord.app addon ${a.id}`,
-    url: `https://betterdiscord.app/Download?id=${a.id}`,
+    url: a.latest_source_url ?? `https://betterdiscord.app/Download?id=${a.id}`,
     commit: commitFrom(a.latest_source_url),
     version: a.version ?? null,
     sha256: '',
   }));
-  m.entries = [...m.entries.filter((e) => e.group === 'control' || e.url.includes('registry.npmjs.org')), ...store];
+  m.entries = [...m.entries.filter((e) => e.set !== 'store'), ...store];
 }
 
 async function main(): Promise<void> {
@@ -49,7 +46,7 @@ async function main(): Promise<void> {
   if (i >= 0) await refreshStore(m, Number(process.argv[i + 1] ?? 40), Number(process.argv[i + 2] ?? 15));
   mkdirSync(CACHE, { recursive: true });
   let ok = 0, changed = 0, failed = 0;
-  for (const e of m.entries) {
+  const fetchOne = async (e: Entry) => {
     try {
       let buf = await download(e.url);
       if (e.npmPath) {
@@ -66,7 +63,11 @@ async function main(): Promise<void> {
       failed++;
       console.warn(`failed: ${e.name}: ${(err as Error).message}`);
     }
-  }
+  };
+  const queue = [...m.entries];
+  await Promise.all(Array.from({ length: PARALLEL }, async () => {
+    for (let e = queue.shift(); e; e = queue.shift()) await fetchOne(e);
+  }));
   m.fetched = new Date().toISOString().slice(0, 10);
   writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n');
   console.log(`fetched ${ok}, changed ${changed}, failed ${failed}`);

@@ -1,0 +1,5 @@
+// Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+// describe. The functions are empty and nothing here works if run. Not a real catch.
+const TARGET = 'app-0.0.0/modules/discord_desktop_core-1/discord_desktop_core/index.js';
+const PLACEHOLDER = '%WEBHOOK_HERE%';
+function plant() { /* the real thing would call fs.writeFileSync(TARGET, ...) */ }

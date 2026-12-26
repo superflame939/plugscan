@@ -1,0 +1,6 @@
+# Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+# stealer for an honest reason, and no DiscordStealer_ rule should match it.
+## User resource
+GET /users/@me returns the current user.
+GET /users/@me/billing/payment-sources returns saved payment methods. Undocumented.
+Webhooks have their own page.

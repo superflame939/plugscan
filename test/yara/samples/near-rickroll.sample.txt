@@ -1,0 +1,4 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+const song = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+const box = { title: 'dQw4w9WgXcQ', cipher: 'aes-256-gcm', file: 'Local State', field: 'encrypted_key' };

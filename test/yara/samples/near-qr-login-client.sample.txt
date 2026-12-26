@@ -1,0 +1,5 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+// Third-party client that supports QR login: it uses the gateway and blocks nothing.
+const gateway = 'wss://remote-auth-gateway.example.invalid/?v=2';
+window.webContents.session.webRequest.onBeforeRequest((d, done) => done({ cancel: false }));

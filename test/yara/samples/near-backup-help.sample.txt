@@ -1,0 +1,4 @@
+# Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+# stealer for an honest reason, and no DiscordStealer_ rule should match it.
+Discord saves the file as discord_backup_codes.txt. Move it somewhere safe, and never send it to anyone,
+even if a message or a webhook tells you to.

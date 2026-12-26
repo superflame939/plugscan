@@ -1,0 +1,6 @@
+// Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+// describe. The functions are empty and nothing here works if run. Not a real catch.
+const CLIENTS = { discord: '', discordcanary: '', discordptb: '', lightcord: '' };
+const STORE = 'leveldb';
+const REPORT_TO = 'https://discord.com/api/webhooks/000/inert-fixture';
+function collect() { throw new Error('left out on purpose'); }

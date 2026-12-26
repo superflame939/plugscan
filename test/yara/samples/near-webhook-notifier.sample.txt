@@ -1,0 +1,5 @@
+// Harmless near-miss sample, written by hand for plugscan. It uses some of the same words as a
+// stealer for an honest reason, and no DiscordStealer_ rule should match it.
+const { execSync } = require('child_process');
+const url = 'https://discord.com/api/webhooks/000/inert-fixture';
+await fetch(url, { method: 'POST', body: JSON.stringify({ content: 'Build passed' }) });

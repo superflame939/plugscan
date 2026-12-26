@@ -1,0 +1,10 @@
+# Harmless test sample, written by hand for plugscan. It imitates strings that published reports
+# describe. The functions are empty and nothing here works if run. Not a real catch.
+ME = "https://discord.com/api/v9/users/@me"
+CARDS = ME + "/billing/payment-sources"
+CARDS_PATH = "/billing/payment-sources"
+REPORT_TO = "https://discord.com/api/webhooks/000/inert-fixture"
+TOKEN = "FAKE_TOKEN"
+
+def report():
+    raise NotImplementedError
