@@ -11,6 +11,9 @@ export const LAYER_KEY = '__plugscanLayer';
 /** The global-object idiom Function('return this') used by lodash and many bundlers. */
 const TRIVIAL = /^\s*(['"]use strict['"];?\s*)?return this;?\s*$/;
 
+/** eval('require("fs")'), used by bundled plugins to keep the bundler away from Node modules. */
+const BARE_REQUIRE = /^\s*require\((['"])[\w@/.:-]+\1\);?\s*$/;
+
 function calleeName(c: t.Node): string | null {
   if (c.type === 'Identifier') return c.name;
   if (c.type === 'SequenceExpression') return calleeName(c.expressions[c.expressions.length - 1]);
@@ -70,7 +73,7 @@ export function d7Unwrap(ast: t.File, ctx: DeobContext): number {
       const body = parsed.ast.program.body;
       for (const s of body) stampLoc(s, node);
       keepLoc(node, node, ctx);
-      ctx.evalSites.push({ line: node.loc?.start.line ?? 0, column: node.loc?.start.column ?? 0, layer, trivial: TRIVIAL.test(vals[0]) });
+      ctx.evalSites.push({ line: node.loc?.start.line ?? 0, column: node.loc?.start.column ?? 0, layer, trivial: TRIVIAL.test(vals[0]), bareRequire: BARE_REQUIRE.test(vals[0]) ? vals[0].trim() : undefined });
       n++;
       if (path.parentPath.isExpressionStatement()) {
         const block = t.blockStatement(body);

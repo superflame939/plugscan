@@ -13,11 +13,16 @@ export interface CssParseResult {
   error: string | null;
 }
 
+/** Older themes open with a `//META{...}*//` line, which is not CSS. Blank it, keeping positions. */
+function blankLegacyMeta(text: string): string {
+  return text.replace(/^\uFEFF?\/\/META\{[^\r\n]*\}\*\/\/(?=\r?\n|$)/, (m) => ' '.repeat(m.length));
+}
+
 /** Collect every @import target and url() value in a stylesheet. */
 export function parseCss(text: string): CssParseResult {
   let root: postcss.Root;
   try {
-    root = postcss.parse(text);
+    root = postcss.parse(blankLegacyMeta(text));
   } catch (e) {
     return { refs: [], error: (e as Error).message };
   }

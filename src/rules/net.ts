@@ -1,6 +1,6 @@
 import type * as t from '@babel/types';
 import type { NodePath } from '../babel.js';
-import { constString, describe, propName, hostOf } from './util.js';
+import { constString, describe, propName, hostMatches, hostOf, DISCORD_HOSTS } from './util.js';
 
 export interface NetCall {
   path: NodePath;
@@ -81,17 +81,17 @@ export function netCall(path: NodePath<t.CallExpression | t.OptionalCallExpressi
       if (init && init.type === 'NewExpression' && init.callee.type === 'Identifier') {
         const ctor = init.callee.name;
         if (ctor === 'XMLHttpRequest') {
-          let url: string | null = null;
-          let dynamic = true;
+          // With several open() calls, keep the one that is least clearly Discord's.
+          const opens: Array<ReturnType<typeof urlInfo>> = [];
           for (const r of b!.referencePaths) {
             const pp = r.parentPath;
             if (pp?.isMemberExpression() && propName(pp.node) === 'open' && pp.parentPath?.isCallExpression()) {
               const a = pp.parentPath.get('arguments') as NodePath[];
-              const ui = urlInfo(a[1]);
-              url = ui.url; dynamic = ui.dynamic;
+              opens.push(urlInfo(a[1]));
             }
           }
-          return { path, api: 'XMLHttpRequest.send', url, urlDynamic: dynamic, urlHasDynamicQuery: false, hasBody: path.node.arguments.length > 0, method: null };
+          const open = opens.find((o) => !o.url || !isDiscordUrl(o.url, true)) ?? opens[0];
+          return { path, api: 'XMLHttpRequest.send', url: open?.url ?? null, urlDynamic: open?.dynamic ?? true, urlHasDynamicQuery: false, hasBody: path.node.arguments.length > 0, method: null };
         }
         if (ctor === 'WebSocket') {
           const a0 = init.arguments[0];
@@ -102,6 +102,22 @@ export function netCall(path: NodePath<t.CallExpression | t.OptionalCallExpressi
     }
   }
   return null;
+}
+
+/**
+ * A URL on Discord itself. Page APIs (fetch, XMLHttpRequest) resolve "/api/v9/..." against discord.com,
+ * so a relative URL that names a Discord API route counts too, unless it could be a webhook.
+ */
+const RELATIVE_API = /^\/api\/v\d+\/(?!webhooks)[\w@-]+\//i;
+
+function isDiscordUrl(url: string, pageApi: boolean): boolean {
+  if (pageApi && RELATIVE_API.test(url) && !/\.\.|webhooks/i.test(url)) return true;
+  const host = hostOf(url);
+  return host !== null && hostMatches(host, DISCORD_HOSTS);
+}
+
+export function sendsToDiscord(c: NetCall): boolean {
+  return c.url !== null && isDiscordUrl(c.url, /^(fetch|(window|globalThis|self)\.fetch|XMLHttpRequest\.send)$/.test(c.api));
 }
 
 export function netHost(c: NetCall): string | null {

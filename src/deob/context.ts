@@ -20,7 +20,7 @@ export interface DeobContext {
   touchedLines: Set<number>;
   unresolved: UnresolvedSpot[];
   stringTables: StringTableInfo[];
-  evalSites: Array<{ line: number; column: number; layer: number; trivial: boolean }>;
+  evalSites: Array<{ line: number; column: number; layer: number; trivial: boolean; bareRequire?: string }>;
   passesUsed: Set<string>;
   /** Nodes already reported as unresolved, so repeated rounds don't count them twice. */
   seen: WeakSet<t.Node>;

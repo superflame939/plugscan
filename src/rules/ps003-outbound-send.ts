@@ -1,6 +1,5 @@
 import type { Rule } from './types.js';
-import { DISCORD_HOSTS, hostMatches } from './util.js';
-import { netHost } from './net.js';
+import { netHost, sendsToDiscord } from './net.js';
 
 export const ps003: Rule = {
   id: 'PS003',
@@ -13,8 +12,8 @@ export const ps003: Rule = {
   runJs(ctx) {
     for (const c of ctx.facts.net) {
       if (!c.hasBody && !c.urlHasDynamicQuery) continue;
+      if (sendsToDiscord(c)) continue;
       const host = netHost(c);
-      if (host && hostMatches(host, DISCORD_HOSTS)) continue;
       ctx.emit(c.path, {
         severity: 'info',
         reason: `Sends data with ${c.api}${host ? ` to ${host}` : ' to a host built at run time'}`,
