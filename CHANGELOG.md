@@ -1,0 +1,13 @@
+# Changelog
+
+## Unreleased (0.1.0)
+
+First version. Not tagged or published yet.
+
+- Command-line tool with `scan`, `deob` and `rules` commands; text and JSON output (schema version 1); exit codes 0 clean, 1 suspicious, 2 dangerous, 3 error.
+- Inputs: BetterDiscord `*.plugin.js` files and CSS themes. Files over 5 MB and unknown types are errors.
+- Deobfuscator passes D1–D7: literal decode, static decoders, constant folding, obfuscator.io string-array unpacking (plain, base64, wrappers), proxy inlining, dead-branch removal, eval/Function unwrap up to 3 layers. RC4 string tables are reported as unresolved.
+- Rules PS001–PS008 and combination scoring.
+- Tests: unit tests per pass and rule, 20 golden deobfuscation snapshots, 25 inert self-written samples, robustness tests, CLI tests.
+- Safety check in CI: no code execution in `src/`, no imports of test samples.
+- Corpus manifest and fetch/benchmark scripts; first partial benchmark in BENCHMARKS.md.

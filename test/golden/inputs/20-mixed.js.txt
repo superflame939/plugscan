@@ -1,0 +1,2 @@
+var p = ["\x67\x65\x74", "To" + "ken"];
+if (!![]) { eval("store[" + JSON.stringify(p[0] + p[1]) + "]()"); }

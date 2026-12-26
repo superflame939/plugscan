@@ -1,0 +1,7 @@
+/**
+ * @name InertTheme
+ * @author plugscan tests
+ * @version 0.0.1
+ */
+@import url("https://fonts.googleapis.com/css2?family=Inter");
+.app { background: url(data:image/png;base64,AAAA); color: red; }

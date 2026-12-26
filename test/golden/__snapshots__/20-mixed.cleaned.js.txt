@@ -1,0 +1,2 @@
+var p = ["get", "Token"];
+eval("store[" + JSON.stringify(p[0] + p[1]) + "]()");

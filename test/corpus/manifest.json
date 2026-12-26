@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "note": "Legitimate corpus for false-positive counts. Only URLs, versions and SHA-256 sums are stored; scripts/fetch-corpus.ts downloads the files into corpus-cache/ (git-ignored) so other people's code is not re-published. 'control' entries are popular minified web libraries renamed to .plugin.js, used to measure false positives on bundled code; they are not BetterDiscord plugins. Run 'npm run corpus:fetch -- --refresh-store 40 15' to add the top BetterDiscord store plugins and themes.",
+  "fetched": "2026-12-26",
+  "entries": [
+    {
+      "name": "ZeresPluginLibrary plugin template (library download + self-update)",
+      "group": "plugin",
+      "file": "zpl-template-built.plugin.js",
+      "source": "npm zerespluginlibrary@2.0.6",
+      "url": "https://registry.npmjs.org/zerespluginlibrary/-/zerespluginlibrary-2.0.6.tgz",
+      "npmPath": "package/lib/templates/built.js",
+      "commit": null,
+      "version": "2.0.6",
+      "sha256": "a3c85e0b536883a1b5ed3bfb611ae13fcc6d2cc214d580d98dafc5005312c9e3"
+    },
+    {
+      "name": "Omnicord theme",
+      "group": "theme",
+      "file": "omni-theme.theme.css",
+      "source": "npm omnicord@2.9.4",
+      "url": "https://registry.npmjs.org/omnicord/-/omnicord-2.9.4.tgz",
+      "npmPath": "package/src/theme/omni-theme.theme.css",
+      "commit": null,
+      "version": "2.9.4",
+      "sha256": "5e5823d805569f99d87759595a12621c92b5f28589ff323f773e56abee27771c"
+    },
+    {
+      "name": "Omnicord theme source",
+      "group": "theme",
+      "file": "omni-source.css",
+      "source": "npm omnicord@2.9.4",
+      "url": "https://registry.npmjs.org/omnicord/-/omnicord-2.9.4.tgz",
+      "npmPath": "package/src/theme/source.css",
+      "commit": null,
+      "version": "2.9.4",
+      "sha256": "cdbe219df46d3aaf028e57f25a4153b828457f81d8e25a2e3ba3c76b32b6439d"
+    },
+    {
+      "name": "react-dom react-dom.production.min",
+      "group": "control",
+      "file": "ctl-react-dom-react-dom.production.min.plugin.js",
+      "source": "npm react-dom@18.3.1",
+      "url": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+      "npmPath": "package/umd/react-dom.production.min.js",
+      "commit": null,
+      "version": "18.3.1",
+      "sha256": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+    },
+    {
+      "name": "lodash lodash.min",
+      "group": "control",
+      "file": "ctl-lodash-lodash.min.plugin.js",
+      "source": "npm lodash@4.18.1",
+      "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+      "npmPath": "package/lodash.min.js",
+      "commit": null,
+      "version": "4.18.1",
+      "sha256": "a8d7e6291ad80256f976ace90824a71018d2f706992c9107b20bdced97bee27b"
+    },
+    {
+      "name": "lodash lodash",
+      "group": "control",
+      "file": "ctl-lodash-lodash.plugin.js",
+      "source": "npm lodash@4.18.1",
+      "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+      "npmPath": "package/lodash.js",
+      "commit": null,
+      "version": "4.18.1",
+      "sha256": "f5465f55566bf544aad0a31c6135889ca1ed81eea8f53ec61c6cbe86926f07cf"
+    },
+    {
+      "name": "axios axios.min",
+      "group": "control",
+      "file": "ctl-axios-axios.min.plugin.js",
+      "source": "npm axios@1.23.0",
+      "url": "https://registry.npmjs.org/axios/-/axios-1.23.0.tgz",
+      "npmPath": "package/dist/axios.min.js",
+      "commit": null,
+      "version": "1.23.0",
+      "sha256": "215ea89a6927d828de82334ca661ade45aa7b95eae640f4cf58d782492b0bf89"
+    },
+    {
+      "name": "moment moment.min",
+      "group": "control",
+      "file": "ctl-moment-moment.min.plugin.js",
+      "source": "npm moment@2.31.0",
+      "url": "https://registry.npmjs.org/moment/-/moment-2.31.0.tgz",
+      "npmPath": "package/min/moment.min.js",
+      "commit": null,
+      "version": "2.31.0",
+      "sha256": "c111ad2e4447c253765e679bb4a40ba91a3e23d80b4b69d603a0fd25164cb9de"
+    },
+    {
+      "name": "jquery jquery.min",
+      "group": "control",
+      "file": "ctl-jquery-jquery.min.plugin.js",
+      "source": "npm jquery@3.8.0",
+      "url": "https://registry.npmjs.org/jquery/-/jquery-3.8.0.tgz",
+      "npmPath": "package/dist/jquery.min.js",
+      "commit": null,
+      "version": "3.8.0",
+      "sha256": "42c9beb67d11f78edb63796d0d9bfb074d0fc1a20b47ad72fcb7fb0f3dc6a6fe"
+    },
+    {
+      "name": "jquery jquery",
+      "group": "control",
+      "file": "ctl-jquery-jquery.plugin.js",
+      "source": "npm jquery@3.8.0",
+      "url": "https://registry.npmjs.org/jquery/-/jquery-3.8.0.tgz",
+      "npmPath": "package/dist/jquery.js",
+      "commit": null,
+      "version": "3.8.0",
+      "sha256": "fe404912036f5c5b82d2f7c54447737efeefc8f4f57acdd7f98b875f3c0e9ad0"
+    },
+    {
+      "name": "vue vue.global.prod",
+      "group": "control",
+      "file": "ctl-vue-vue.global.prod.plugin.js",
+      "source": "npm vue@3.5.48",
+      "url": "https://registry.npmjs.org/vue/-/vue-3.5.48.tgz",
+      "npmPath": "package/dist/vue.global.prod.js",
+      "commit": null,
+      "version": "3.5.48",
+      "sha256": "9cbaaaee9dbf12051365b6564302bf263ba9bb1779a00ec4947e70e4521fde8e"
+    },
+    {
+      "name": "chart.js chart.umd",
+      "group": "control",
+      "file": "ctl-chart.js-chart.umd.plugin.js",
+      "source": "npm chart.js@4.6.4",
+      "url": "https://registry.npmjs.org/chart.js/-/chart.js-4.6.4.tgz",
+      "npmPath": "package/dist/chart.umd.js",
+      "commit": null,
+      "version": "4.6.4",
+      "sha256": "00b420295b61f4b3828c7fa0cce0498028597240923b3576d34242ae5a752fb4"
+    },
+    {
+      "name": "highlight.js core",
+      "group": "control",
+      "file": "ctl-highlight.js-core.plugin.js",
+      "source": "npm highlight.js@11.13.0",
+      "url": "https://registry.npmjs.org/highlight.js/-/highlight.js-11.13.0.tgz",
+      "npmPath": "package/lib/core.js",
+      "commit": null,
+      "version": "11.13.0",
+      "sha256": "6cb1e879ffeb610dae4eb2266e910b2bd25bc4991e66ef3a2e847b4a40d11dd4"
+    },
+    {
+      "name": "marked marked.min",
+      "group": "control",
+      "file": "ctl-marked-marked.min.plugin.js",
+      "source": "npm marked@12.0.2",
+      "url": "https://registry.npmjs.org/marked/-/marked-12.0.2.tgz",
+      "npmPath": "package/marked.min.js",
+      "commit": null,
+      "version": "12.0.2",
+      "sha256": "15fabce5b65898b32b03f5ed25e9f891a729ad4c0d6d877110a7744aa847a894"
+    },
+    {
+      "name": "dompurify purify.min",
+      "group": "control",
+      "file": "ctl-dompurify-purify.min.plugin.js",
+      "source": "npm dompurify@3.5.2",
+      "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.2.tgz",
+      "npmPath": "package/dist/purify.min.js",
+      "commit": null,
+      "version": "3.5.2",
+      "sha256": "4393b00a2550753ce7ea2b54034f88d9a0759242af9d28c4315823ee52aaf4f9"
+    },
+    {
+      "name": "socket.io-client socket.io.min",
+      "group": "control",
+      "file": "ctl-socket.io-client-socket.io.min.plugin.js",
+      "source": "npm socket.io-client@4.8.4",
+      "url": "https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.4.tgz",
+      "npmPath": "package/dist/socket.io.min.js",
+      "commit": null,
+      "version": "4.8.4",
+      "sha256": "d5d79a35039e860b32bdef4795528b05c2f788d4b2d9dacc913120e2878f7b3f"
+    }
+  ]
+}

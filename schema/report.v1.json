@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plugscan/report.v1.json",
+  "title": "plugscan report, schema version 1",
+  "oneOf": [{ "$ref": "#/$defs/report" }, { "$ref": "#/$defs/error" }],
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "plugscan" }, "version": { "type": "string" } }
+    },
+    "location": {
+      "type": "object",
+      "required": ["line", "column", "snippet"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 0 },
+        "column": { "type": "integer", "minimum": 0 },
+        "snippet": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "ruleId", "severity", "capability", "reason", "layer", "original", "cleaned"],
+      "properties": {
+        "id": { "type": "string" },
+        "ruleId": { "type": "string", "pattern": "^PS\\d{3}$" },
+        "severity": { "enum": ["info", "suspicious", "dangerous"] },
+        "capability": { "enum": ["source", "sink", "exec", "persist", "obf", "theme"] },
+        "reason": { "type": "string" },
+        "layer": { "type": "integer", "minimum": 0, "description": "eval/Function unwraps; 0 is the file itself" },
+        "original": { "$ref": "#/$defs/location" },
+        "cleaned": {
+          "description": "null when the finding is in code no pass changed",
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["line", "snippet"], "properties": { "line": { "type": "integer" }, "snippet": { "type": "string", "maxLength": 200 } } }
+          ]
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": ["schemaVersion", "tool", "target", "verdict", "analysisComplete", "findings", "combinations", "deobfuscation", "issues"],
+      "properties": {
+        "schemaVersion": { "const": "1" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "target": {
+          "type": "object",
+          "required": ["path", "type", "sha256", "meta"],
+          "properties": {
+            "path": { "type": "string" },
+            "type": { "enum": ["bd-plugin", "css-theme"] },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "meta": {
+              "oneOf": [
+                { "type": "null" },
+                { "type": "object", "properties": { "name": { "type": "string" }, "author": { "type": "string" }, "version": { "type": "string" }, "source": { "type": "string" }, "updateUrl": { "type": "string" } } }
+              ]
+            }
+          }
+        },
+        "verdict": { "enum": ["clean", "suspicious", "dangerous"] },
+        "analysisComplete": { "type": "boolean" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "combinations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["findings", "scope", "verdict", "reason"],
+            "properties": {
+              "findings": { "type": "array", "items": { "type": "string" } },
+              "scope": { "enum": ["function", "file"] },
+              "verdict": { "enum": ["clean", "suspicious", "dangerous"] },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "deobfuscation": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["passes", "rounds", "stringTables", "evalLayers", "unresolved"],
+              "properties": {
+                "passes": { "type": "array", "items": { "enum": ["D1", "D2", "D3", "D4", "D5", "D6", "D7"] } },
+                "rounds": { "type": "integer" },
+                "stringTables": { "type": "integer" },
+                "stringTablesUnresolved": { "type": "integer" },
+                "evalLayers": { "type": "integer" },
+                "unresolved": { "type": "integer" }
+              }
+            }
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "message"],
+            "properties": { "kind": { "enum": ["parse-error", "decode-error", "unresolved", "missing-header"] }, "message": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["schemaVersion", "tool", "target", "error"],
+      "properties": {
+        "schemaVersion": { "const": "1" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "target": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string" } } },
+        "error": { "type": "string" }
+      }
+    }
+  }
+}

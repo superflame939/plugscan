@@ -1,0 +1,4 @@
+/* plugscan:layer 1 */
+{
+  fetch("https://example.invalid/c");
+}

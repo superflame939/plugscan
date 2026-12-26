@@ -1,0 +1,13 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+module.exports = class Switcher {
+  start() {
+    const t = BdApi.Webpack.getModule(m => m?.getToken).getToken();
+    BdApi.Data.save("Switcher", "current", t ? "set" : "none");
+  }
+  stop() {}
+};

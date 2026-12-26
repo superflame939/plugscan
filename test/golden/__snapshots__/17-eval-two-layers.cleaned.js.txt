@@ -1,0 +1,7 @@
+/* plugscan:layer 1 */
+{
+  /* plugscan:layer 2 */
+  {
+    window.x = 1;
+  }
+}
