@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (0.1.0)
+## 0.1.0 (2026-12-26)
 
-First version. Not tagged or published yet.
+First release. Source only, not on npm.
 
 - Command-line tool with `scan`, `deob` and `rules` commands; text and JSON output (schema version 1); exit codes 0 clean, 1 suspicious, 2 dangerous, 3 error.
 - Inputs: BetterDiscord `*.plugin.js` files and CSS themes. Files over 5 MB and unknown types are errors.

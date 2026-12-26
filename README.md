@@ -2,7 +2,7 @@
 
 Static scanner for BetterDiscord plugins and CSS themes. It checks a plugin before you install it and flags signs of account theft, without ever running the plugin's code.
 
-> **Status:** early development. Nothing is released yet. v0.1.0 is built and tested from source; there is no npm package or tagged release.
+> **Status:** early development. v0.1.0 is the first release. Install it from source; there is no npm package.
 
 ## What it checks for
 
