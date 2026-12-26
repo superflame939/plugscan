@@ -27,7 +27,7 @@ fetch, XMLHttpRequest, BdApi.Net.fetch, https.request, navigator.sendBeacon or W
 
 ## PS004 Remote code run
 
-A network response reaching eval, Function, new Function, vm.runIn*, module._compile, or require of a computed path, inside the same function or its callbacks.
+A network response reaching eval, Function, new Function, vm.runIn*, module._compile, or require of a computed path, inside the same function or its callbacks, or in another function that the response is followed into. Includes messages from a WebSocket.
 
 ## PS005 Shell or process launch
 
@@ -47,7 +47,7 @@ A string table (resolved or not), _0x-style names on more than 30% of identifier
 
 ## Verdicts
 
-- **dangerous**: PS001 with PS002 or PS003 (token read and a send); any PS004; a PS006 core write; PS005 with PS003 or a download in the same file; PS002 found only after cleanup together with PS007.
+- **dangerous**: PS001 with PS002 or PS003 (token read and a send, unless the send holds only fixed text); any PS004; a PS006 core write; PS005 with PS003 or a download in the same file; PS002 found only after cleanup together with PS007.
 - **suspicious**: any single PS001, PS002, PS005 or PS007; PS008 to a host off the allowlist; any unresolved spot; a file that fails to parse or decode.
 - **clean**: nothing above info level. It only means nothing known was found.
 

@@ -25,7 +25,7 @@ Full descriptions: [docs/rules.md](docs/rules.md).
 2. Deobfuscates common tricks in seven passes, repeated until nothing changes (at most 10 rounds):
    escaped literals, `String.fromCharCode` / `atob` / base64 buffers, constant folding, obfuscator.io string tables (plain, base64, RC4 and wrapper modes), proxy objects, dead branches, and `eval` / `Function` strings (up to 3 layers). Every rewrite keeps the original line, so each finding points at the real code.
 3. Runs the detection rules on the cleaned code.
-4. Gives a verdict of **clean**, **suspicious** or **dangerous**, with the original line and the cleaned line for each finding. Risky combinations weigh the most: a token read plus a data send, a shell launch plus a download, or a webhook that only appears after unscrambling is **dangerous**.
+4. Gives a verdict of **clean**, **suspicious** or **dangerous**, with the original line and the cleaned line for each finding. The token and downloaded code are followed from function to function, so the report can say that the token itself is sent out. Risky combinations weigh the most: a token read plus a data send, a shell launch plus a download, or a webhook that only appears after unscrambling is **dangerous**.
 
 **"Clean" only means nothing known was found.** It is not a guarantee that a plugin is safe.
 
@@ -92,7 +92,7 @@ They were written from public reports and tested on hand-made samples, not on re
 
 - Static only: code a plugin downloads at run time is never seen, only the download itself.
 - Rules find known patterns. New tricks get past them.
-- Data flow is coarse: two findings in one function or callback chain count as linked even if the values never meet.
+- Values are followed through variables, fields, arguments, return values and callbacks, but not through computed names or class instances. When no link is found, a token read and a send in one file still count as dangerous, unless everything sent is fixed text.
 - Control-flow flattening and VM-based obfuscators are not undone; they show up as PS007 and unresolved spots.
 - Libraries that compile code at run time (for example Vue's template compiler) are reported as suspicious.
 

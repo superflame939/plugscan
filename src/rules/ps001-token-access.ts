@@ -37,7 +37,7 @@ export const ps001: Rule = {
         if (LOOKUPS.test(api)) {
           const args = path.node.arguments;
           if (args.some((a) => a.type === 'StringLiteral' && a.value === 'getToken')) {
-            ctx.emit(path, { severity: 'suspicious', reason: 'Webpack lookup for the module that holds the auth token' });
+            ctx.emit(path, { severity: 'suspicious', reason: 'Webpack lookup for the module that holds the auth token', tags: ['lookup'] });
             return;
           }
           for (const a of path.get('arguments') as NodePath[]) {
@@ -46,7 +46,7 @@ export const ps001: Rule = {
             a.traverse({
               'MemberExpression|OptionalMemberExpression'(m) { if (propName(m.node) === 'getToken') hit = true; },
             });
-            if (hit) { ctx.emit(path, { severity: 'suspicious', reason: 'Webpack lookup for the module that holds the auth token' }); return; }
+            if (hit) { ctx.emit(path, { severity: 'suspicious', reason: 'Webpack lookup for the module that holds the auth token', tags: ['lookup'] }); return; }
           }
         }
         if (FS_READS.test(api)) {
