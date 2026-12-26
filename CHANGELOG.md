@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: `plugscan rules | head` and other readers that stop early no longer print an EPIPE error. The exit code still carries the verdict.
+
 ## 0.1.0 (2026-12-26)
 
 First release. Source only, not on npm.
