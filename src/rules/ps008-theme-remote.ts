@@ -1,7 +1,7 @@
 import type { Rule } from './types.js';
 import { hostOf, hostMatches } from './util.js';
 
-export const THEME_ALLOWLIST = ['fonts.googleapis.com', 'fonts.gstatic.com', '*.github.io', 'raw.githubusercontent.com', 'cdn.jsdelivr.net', 'cdn.discordapp.com'];
+export const THEME_ALLOWLIST = ['fonts.googleapis.com', 'fonts.gstatic.com', '*.github.io', 'raw.githubusercontent.com', 'cdn.jsdelivr.net', 'cdn.discordapp.com', 'media.discordapp.net'];
 
 /** Public image hosts. A theme author doesn't run them, so a url() picture there is info. @import is not. */
 export const IMAGE_HOSTS = ['i.imgur.com', 'i.ibb.co', 'user-images.githubusercontent.com'];

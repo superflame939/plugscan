@@ -51,6 +51,6 @@ A string table (resolved or not), _0x-style names on more than 30% of identifier
 - **suspicious**: any single PS001, PS002, PS005 or PS007; PS008 to a host off the allowlist; any unresolved spot; a file that fails to parse or decode.
 - **clean**: nothing above info level. It only means nothing known was found.
 
-Theme allowlist: fonts.googleapis.com, fonts.gstatic.com, *.github.io, raw.githubusercontent.com, cdn.jsdelivr.net, cdn.discordapp.com.
+Theme allowlist: fonts.googleapis.com, fonts.gstatic.com, *.github.io, raw.githubusercontent.com, cdn.jsdelivr.net, cdn.discordapp.com, media.discordapp.net.
 
 Image hosts, info for url() only: i.imgur.com, i.ibb.co, user-images.githubusercontent.com.

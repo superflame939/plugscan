@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Legitimate corpus for false-positive counts. Only URLs, versions and SHA-256 sums are stored; scripts/fetch-corpus.ts downloads the files into corpus-cache/ (git-ignored) so other people's code is not re-published. 'control' entries are popular minified web libraries renamed to .plugin.js, used to measure false positives on bundled code; they are not BetterDiscord plugins. Run 'npm run corpus:fetch -- --refresh-store 40 15' to add the top BetterDiscord store plugins and themes.",
+  "note": "Legitimate corpus for false-positive counts. Only URLs, versions and SHA-256 sums are stored; scripts/fetch-corpus.ts downloads the files into corpus-cache/ (git-ignored) so other people's code is not re-published. 'control' entries are popular minified web libraries renamed to .plugin.js, used to measure false positives on bundled code; they are not BetterDiscord plugins. Entries marked 'main' and 'held-out' come from their authors' public GitHub repos, pinned to a commit; BENCHMARKS.md says how they were picked. Run 'npm run corpus:fetch -- --refresh-store 40 15' to add the top BetterDiscord store plugins and themes as a 'store' set.",
   "fetched": "2026-12-26",
   "entries": [
     {
@@ -3087,6 +3087,17 @@
       "commit": "c05a49d247928378caf73d643a8d4d01dfc965df",
       "version": null,
       "sha256": "39d699faa2e89299d43996ee17a2af13d9a81b6e929b6be61f178a25d4e6c620"
+    },
+    {
+      "name": "edoStereo (edo44)",
+      "group": "plugin",
+      "set": "held-out",
+      "file": "edo44__edoStereo__c82fad__edoStereo.plugin.js",
+      "source": "github.com/edo44/edoStereo",
+      "url": "https://raw.githubusercontent.com/edo44/edoStereo/f78093fa9af95a9fa1b22c430b8fdb75c67655e5/edoStereo.plugin.js",
+      "commit": "f78093fa9af95a9fa1b22c430b8fdb75c67655e5",
+      "version": null,
+      "sha256": "53526e6135962d15edc5379d587a27ee4b451d7896d3178e890a975932c4e0fb"
     }
   ]
 }

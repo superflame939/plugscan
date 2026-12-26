@@ -67,11 +67,11 @@ npm run lint      # safety check: no code execution in src/, no imports of test 
 npm run corpus:fetch && npm run bench
 ```
 
-Results so far are in [BENCHMARKS.md](BENCHMARKS.md).
+On 173 real plugins and 91 themes from their authors' GitHub repos, plugscan calls 165 plugins and 81 themes clean. It calls 4 plugins dangerous, and all 4 really do download code and run it. One flagged file is a false alarm. How the files were picked, what was tuned and every flagged file: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Planned
 
-- Full benchmark on the top BetterDiscord store plugins and themes
+- Benchmark on the BetterDiscord store's top plugins and themes by downloads
 - Vencord plugins and zipped mods (v0.2)
 - YARA rules for Discord token stealers
 - Write-ups of real findings

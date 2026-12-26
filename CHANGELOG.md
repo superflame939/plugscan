@@ -11,3 +11,6 @@ First version. Not tagged or published yet.
 - Tests: unit tests per pass and rule, 20 golden deobfuscation snapshots, 25 inert self-written samples, robustness tests, CLI tests.
 - Safety check in CI: no code execution in `src/`, no imports of test samples.
 - Corpus manifest and fetch/benchmark scripts; first partial benchmark in BENCHMARKS.md.
+- Benchmark on 173 real plugins and 91 themes, with the false alarms it showed fixed: relative Discord API routes, bundlers' `eval('require(...)')`, public image hosts, jsDelivr and old `//META` theme headers.
+- Rules now follow modules behind wrappers such as `const fs = () => require('fs')`.
+- `corpus:fetch` uses the store's v3 address and downloads in parallel; vitest updated to 4 (`npm audit` reports 0).

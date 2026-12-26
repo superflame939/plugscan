@@ -144,6 +144,7 @@ describe('PS008 theme remote content', () => {
   it('reads themes that open with a legacy //META line', () => {
     const meta = '//META{"name":"X","author":"a"}*//\n';
     expect(css(`${meta}a{color:red}`).verdict).toBe('clean');
+    expect(css(`${meta.trim()}{}\na{color:red}`).verdict).toBe('clean');
     const r = css(`${meta}@import "https://example.invalid/a.css";`);
     expect(r.findings.map((f) => [f.ruleId, f.original.line])).toEqual([['PS008', 2]]);
   });

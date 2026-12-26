@@ -13,9 +13,9 @@ export interface CssParseResult {
   error: string | null;
 }
 
-/** Older themes open with a `//META{...}*//` line, which is not CSS. Blank it, keeping positions. */
+/** Older themes open with a `//META{...}*//` line (sometimes with `{}` after it), which is not CSS. Blank it, keeping positions. */
 function blankLegacyMeta(text: string): string {
-  return text.replace(/^\uFEFF?\/\/META\{[^\r\n]*\}\*\/\/(?=\r?\n|$)/, (m) => ' '.repeat(m.length));
+  return text.replace(/^\uFEFF?\/\/META\{[^\r\n]*\}\*\/\/(?:\{\})?(?=\r?\n|$)/, (m) => ' '.repeat(m.length));
 }
 
 /** Collect every @import target and url() value in a stylesheet. */
