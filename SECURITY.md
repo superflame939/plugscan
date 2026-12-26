@@ -1,21 +1,15 @@
 # Security Policy
 
-## Supported Versions
+## Reporting a problem
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+If you find a security issue in plugscan, or a malicious plugin it misses, please report it privately through GitHub's **Report a vulnerability** button on the Security tab. Do not open a public issue.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Please include:
+- What you found and how to reproduce it
+- The plugin or file involved, as a hash or a link (please don't attach live malware)
 
-## Reporting a Vulnerability
+I aim to reply within 7 days.
 
-Use this section to tell people how to report a vulnerability.
+## Supported versions
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Only the latest release gets fixes.
