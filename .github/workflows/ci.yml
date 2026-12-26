@@ -28,6 +28,16 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  yara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r test/yara/requirements.txt
+      - run: python -I test/yara/test_rules.py
+
   corpus:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -40,9 +50,15 @@ jobs:
       - run: npm ci
       - run: npm run corpus:fetch
       - run: npm run bench | tee bench.md
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r test/yara/requirements.txt
+      - run: python -I scripts/yara-bench.py | tee yara-bench.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bench
           path: |
             bench.md
+            yara-bench.txt
             corpus-results.json

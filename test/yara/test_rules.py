@@ -103,6 +103,18 @@ class RuleTests(unittest.TestCase):
         self.assertNotIn("dQw4w9WgXcQ", token)
         self.assertEqual(matches(token.encode()), ["DiscordStealer_Encrypted_Token_Decrypt"])
 
+    def test_token_regex_spellings(self):
+        """Spellings quoted in the JFrog reports, plus doubled backslashes and spelled-out classes."""
+        for shape in (
+            r"[\d\w_-]{24}\.[\d\w_-]{6}\.[\d\w_-]{27}",
+            r"mfa\.[\d\w_-]{84}",
+            r"[\\w-]{24}\\.[\\w-]{6}\\.[\\w-]{27}",
+            r"[a-zA-Z0-9_-]{23,28}\.[a-zA-Z0-9_-]{6,7}\.[a-zA-Z0-9_-]{27,}",
+        ):
+            with self.subTest(shape):
+                self.assertEqual(matches(f"{shape} leveldb".encode()), ["DiscordStealer_Token_Regex_Over_Storage"])
+                self.assertEqual(matches(shape.encode()), [])
+
     def test_one_sign_is_never_enough(self):
         """No single line of any sample may set off a stealer rule."""
         for s in SAMPLES:

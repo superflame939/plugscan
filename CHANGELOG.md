@@ -14,3 +14,4 @@ First version. Not tagged or published yet.
 - Benchmark on 173 real plugins and 91 themes, with the false alarms it showed fixed: relative Discord API routes, bundlers' `eval('require(...)')`, public image hosts, jsDelivr and old `//META` theme headers.
 - Rules now follow modules behind wrappers such as `const fs = () => require('fs')`.
 - `corpus:fetch` uses the store's v3 address and downloads in parallel; vitest updated to 4 (`npm audit` reports 0).
+- 10 YARA rules for Discord token stealers in `rules/yara/`, each tied to a public report, with tests on the real YARA engine in CI and a false-alarm run (`scripts/yara-bench.py`). See `docs/yara.md`.

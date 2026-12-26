@@ -65,15 +65,27 @@ plugscan rules
 npm test          # unit, golden, inert-sample and robustness tests
 npm run lint      # safety check: no code execution in src/, no imports of test samples
 npm run corpus:fetch && npm run bench
+
+python3 -m pip install -r test/yara/requirements.txt
+python3 -I test/yara/test_rules.py   # YARA rules
 ```
 
 On 173 real plugins and 91 themes from their authors' GitHub repos, plugscan calls 165 plugins and 81 themes clean. It calls 4 plugins dangerous, and all 4 really do download code and run it. One flagged file is a false alarm. How the files were picked, what was tuned and every flagged file: [BENCHMARKS.md](BENCHMARKS.md).
+
+## YARA rules
+
+[rules/yara/discord-token-stealers.yar](rules/yara/discord-token-stealers.yar) holds 10 rules for Discord token stealers in any readable file, such as unpacked scripts or strings in a build. They are separate from the scanner: run them with [YARA](https://virustotal.github.io/yara/) 4.x.
+
+```sh
+yara -r rules/yara/discord-token-stealers.yar path/to/folder
+```
+
+They were written from public reports and tested on hand-made samples, not on real malware, so how many real stealers they catch is unknown. What each rule covers, its source and the false-alarm count: [docs/yara.md](docs/yara.md).
 
 ## Planned
 
 - Benchmark on the BetterDiscord store's top plugins and themes by downloads
 - Vencord plugins and zipped mods (v0.2)
-- YARA rules for Discord token stealers
 - Write-ups of real findings
 
 ## Limitations
