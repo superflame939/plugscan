@@ -1,0 +1,1 @@
+var s = String.fromCharCode(103, 101, 116, 84, 111, 107, 101, 110);

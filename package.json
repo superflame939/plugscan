@@ -1,0 +1,55 @@
+{
+  "name": "plugscan",
+  "version": "0.1.0",
+  "description": "Static scanner for BetterDiscord plugins and CSS themes. Never runs the code it scans.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "plugscan": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "betterdiscord",
+    "discord",
+    "security",
+    "malware",
+    "static-analysis",
+    "deobfuscation"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/check-safety.mjs",
+    "test": "vitest run",
+    "docs": "tsx scripts/gen-rules-doc.ts",
+    "corpus:fetch": "tsx scripts/fetch-corpus.ts",
+    "bench": "tsx scripts/bench.ts",
+    "plugscan": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@babel/generator": "^7.29.21",
+    "@babel/parser": "^7.29.21",
+    "@babel/traverse": "^7.29.20",
+    "@babel/types": "^7.29.20",
+    "postcss": "^8.5.35",
+    "postcss-value-parser": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/babel__generator": "^7.27.1",
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

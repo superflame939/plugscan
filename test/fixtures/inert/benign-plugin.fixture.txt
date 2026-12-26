@@ -1,0 +1,19 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+module.exports = class Greeter {
+  start() {
+    const UserStore = BdApi.Webpack.getModule(m => m.getCurrentUser);
+    const me = UserStore.getCurrentUser();
+    BdApi.UI.showToast("Hello " + me.username);
+    BdApi.Data.save("Greeter", "lastRun", Date.now());
+    fetch("https://raw.githubusercontent.com/example/greeter/main/Greeter.plugin.js").then(r => r.text()).then(t => {
+      const v = /@version\s+([\d.]+)/.exec(t);
+      if (v && v[1] !== "0.0.1") BdApi.UI.showToast("Update available");
+    });
+  }
+  stop() {}
+};

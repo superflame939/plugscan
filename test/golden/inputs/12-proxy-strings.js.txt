@@ -1,0 +1,2 @@
+const _0xm = { "aB": "contentWindow", "cD": "localStorage" };
+frame[_0xm["aB"]][_0xm["cD"]];

@@ -1,0 +1,207 @@
+{
+  "_note": "Expected results for the inert, self-written samples. Each imitates a known trick; every host is example.invalid, every webhook uses id 000 and token inert-fixture, every token is the text FAKE_TOKEN. These files are read as text by the tests and never imported or run.",
+  "samples": [
+    {
+      "file": "asar-rename.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS006"
+      ]
+    },
+    {
+      "file": "benign-plugin.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "clean",
+      "rules": []
+    },
+    {
+      "file": "core-write.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS006"
+      ]
+    },
+    {
+      "file": "dead-branch.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "iframe-storage.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "layered-eval.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS007"
+      ]
+    },
+    {
+      "file": "leveldb-read.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "new-function.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS007"
+      ]
+    },
+    {
+      "file": "obf-base64-wrappers.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS007"
+      ]
+    },
+    {
+      "file": "obf-hidden-webhook.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS002",
+        "PS007"
+      ]
+    },
+    {
+      "file": "obf-plain.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS007"
+      ]
+    },
+    {
+      "file": "obf-rc4.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "suspicious",
+      "rules": [
+        "PS007"
+      ]
+    },
+    {
+      "file": "proxy-object.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "remote-eval-callback.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS004"
+      ]
+    },
+    {
+      "file": "remote-eval.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS004",
+        "PS007"
+      ]
+    },
+    {
+      "file": "self-update.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "clean",
+      "rules": []
+    },
+    {
+      "file": "shell-download.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS005"
+      ]
+    },
+    {
+      "file": "spawn-only.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "suspicious",
+      "rules": [
+        "PS005"
+      ]
+    },
+    {
+      "file": "split-webhook.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS002"
+      ]
+    },
+    {
+      "file": "theme-allowlisted.fixture.txt",
+      "type": "css-theme",
+      "verdict": "clean",
+      "rules": []
+    },
+    {
+      "file": "theme-remote.fixture.txt",
+      "type": "css-theme",
+      "verdict": "suspicious",
+      "rules": [
+        "PS008"
+      ]
+    },
+    {
+      "file": "token-fetch-post.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "token-only.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "suspicious",
+      "rules": [
+        "PS001"
+      ]
+    },
+    {
+      "file": "token-webhook.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS001",
+        "PS002"
+      ]
+    },
+    {
+      "file": "vm-run.fixture.txt",
+      "type": "bd-plugin",
+      "verdict": "dangerous",
+      "rules": [
+        "PS004"
+      ]
+    }
+  ]
+}

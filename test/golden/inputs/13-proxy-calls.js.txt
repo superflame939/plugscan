@@ -1,0 +1,2 @@
+const _0xp = { a: function (x, y) { return x + y; }, b: function (f, v) { return f(v); } };
+_0xp.b(console.log, _0xp.a("a", "b"));

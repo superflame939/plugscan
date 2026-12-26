@@ -1,0 +1,7 @@
+/**
+ * @name InertTheme
+ * @author plugscan tests
+ * @version 0.0.1
+ */
+@import url("https://example.invalid/theme.css");
+.app { background: url(https://example.invalid/bg.png); }

