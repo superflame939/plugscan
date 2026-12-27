@@ -8,6 +8,8 @@ export interface ScoreInput {
   issues: FileIssue[];
   /** Lines of network downloads (any request), for the PS005 + download combination. */
   downloads: Array<{ line: number; group: string }>;
+  /** Pairs of finding ids where the value read at the first was followed into the second. */
+  flows?: Array<[string, string]>;
 }
 
 function pair(
@@ -42,8 +44,15 @@ export function score(input: ScoreInput): { verdict: Verdict; combinations: Comb
   for (const f of findings) if (f.severity !== 'info') verdict = maxVerdict(verdict, f.severity);
 
   const tokens = by('PS001');
-  const sends = [...by('PS002'), ...findings.filter((f) => f.ruleId === 'PS003')];
-  pair(tokens, sends, 'Token read and data send', combos);
+  const flow = input.flows?.[0];
+  if (flow) {
+    const [a, b] = flow.map((id) => findings.find((f) => f.id === id));
+    combos.push({ findings: flow, scope: a?.group === b?.group ? 'function' : 'file', verdict: 'dangerous', reason: 'The token that is read here is sent out' });
+  } else {
+    // No link was followed, which doesn't prove there is none. Only sends of fixed text are ruled out.
+    const sends = [...by('PS002'), ...findings.filter((f) => f.ruleId === 'PS003' && !f.tags?.includes('fixed-text'))];
+    pair(tokens, sends, 'Token read and data send', combos);
+  }
 
   const shells = by('PS005');
   const net = findings.filter((f) => f.ruleId === 'PS003');

@@ -6,6 +6,9 @@
 - RC4-encoded obfuscator.io string tables are now undone, without running any of the plugin's code. A token stealer hidden this way goes from suspicious to dangerous, with the hidden lines shown.
 - Tables that mix encodings (one decoder each for plain, base64 and RC4) are read with all their decoders, not only the first.
 - A table inside a bundle's outer function no longer has that outer function mistaken for its decoder.
+- plugscan now follows values between functions. When the token itself ends up in a request, the report says so instead of only naming two findings in one file.
+- New catches: code downloaded in one function and run in another, code run from a WebSocket message, a token placed in the address or headers of a plain GET, and `fetch` options kept in a variable first.
+- A token read next to a send that holds only fixed text, such as a "started" ping, is now suspicious instead of dangerous.
 
 ## 0.1.0 (2026-12-26)
 

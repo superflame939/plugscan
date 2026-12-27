@@ -1,5 +1,6 @@
 import type { Rule } from './types.js';
 import { netHost, sendsToDiscord } from './net.js';
+import { sendsOnlyFixedText } from '../flow.js';
 
 export const ps003: Rule = {
   id: 'PS003',
@@ -14,9 +15,11 @@ export const ps003: Rule = {
       if (!c.hasBody && !c.urlHasDynamicQuery) continue;
       if (sendsToDiscord(c)) continue;
       const host = netHost(c);
+      const fixed = sendsOnlyFixedText(c);
       ctx.emit(c.path, {
         severity: 'info',
-        reason: `Sends data with ${c.api}${host ? ` to ${host}` : ' to a host built at run time'}`,
+        reason: `Sends ${fixed ? 'only fixed text' : 'data'} with ${c.api}${host ? ` to ${host}` : ' to a host built at run time'}`,
+        tags: fixed ? ['fixed-text'] : [],
       });
     }
   },

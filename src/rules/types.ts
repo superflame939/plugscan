@@ -16,6 +16,8 @@ export interface Facts {
   net: NetCall[];
   /** Network calls grouped by callback-chain group. */
   netGroups: Set<t.Node | 'program'>;
+  /** Where data from outside comes in: network calls, and the XMLHttpRequest and WebSocket objects behind them. */
+  remote: Set<t.Node>;
   fsWrites: NodePath[];
 }
 

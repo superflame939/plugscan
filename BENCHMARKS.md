@@ -1,5 +1,19 @@
 # Benchmarks
 
+## 2026-12-26: after 0.1.0 (unreleased changes)
+
+The same 280 pinned files as below, scanned on GitHub's machines with 0.1.0 and again after each change: RC4 string tables, then following values between functions.
+
+| Set | Files | Verdicts with 0.1.0 | With RC4 | With values followed |
+| --- | --- | --- | --- | --- |
+| Plugins, main and held-out | 173 | 165 clean, 4 suspicious, 4 dangerous | same | same |
+| Themes, main and held-out | 91 | 81 clean, 10 suspicious | same | same |
+| npm files | 16 | 14 clean, 2 suspicious | same | same |
+
+**No verdict changed on any file, for better or worse.** The new checks raised no new false alarms here, and the one false alarm left in `1lib_discord_internals` is still there. None of these files hides its strings with RC4, so this run says nothing about how well that works on real plugins; that is only tested on harmless samples.
+
+On the 25 inert samples in the repo, one verdict changed: the RC4 one went from suspicious to dangerous, as it should.
+
 ## 2026-12-26: real plugins and themes from GitHub
 
 173 BetterDiscord plugins and 91 themes, taken from 39 public GitHub repos and pinned by commit and SHA-256 in `test/corpus/manifest.json`. Files are only read, never run, and none of them are stored in this repo. All of them are treated as legitimate: this measures false alarms, not how much malware plugscan catches.

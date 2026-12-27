@@ -38,6 +38,19 @@ function urlInfo(p: NodePath | undefined): { url: string | null; dynamic: boolea
   return { url: lead, dynamic: true, dynQuery };
 }
 
+/** The options object of a request: written in place, or kept in a variable first. */
+function optionsOf(p: NodePath | undefined): { node: t.Node | undefined; setLater: string[] } {
+  if (!p?.isIdentifier()) return { node: p?.node, setLater: [] };
+  const b = p.scope.getBinding(p.node.name);
+  const init = b?.path.isVariableDeclarator() ? (b.path.node as t.VariableDeclarator).init : null;
+  const setLater: string[] = [];
+  for (const r of b?.referencePaths ?? []) {
+    const m = r.parentPath;
+    if (m?.isMemberExpression() && r.key === 'object' && m.key === 'left' && m.parentPath.isAssignmentExpression()) setLater.push(propName(m.node) ?? '');
+  }
+  return { node: init ?? undefined, setLater };
+}
+
 const FETCH_APIS = /^(fetch|window\.fetch|globalThis\.fetch|self\.fetch|BdApi\.Net\.fetch|BdApi\.fetch)$/;
 
 /** Recognise a network call and what it sends. */
@@ -49,10 +62,10 @@ export function netCall(path: NodePath<t.CallExpression | t.OptionalCallExpressi
 
   if (FETCH_APIS.test(api)) {
     const u = urlInfo(args[0]);
-    const opts = args[1]?.node;
+    const { node: opts, setLater } = optionsOf(args[1]);
     const method = objProp(opts, 'method');
     const m = method && method.type === 'StringLiteral' ? method.value.toUpperCase() : null;
-    const hasBody = !!objProp(opts, 'body') || (m !== null && !['GET', 'HEAD'].includes(m));
+    const hasBody = !!objProp(opts, 'body') || setLater.includes('body') || (m !== null && !['GET', 'HEAD'].includes(m));
     return { path, api, url: u.url, urlDynamic: u.dynamic, urlHasDynamicQuery: u.dynQuery, hasBody, method: m };
   }
   if (api === 'navigator.sendBeacon' || api === 'window.navigator.sendBeacon') {

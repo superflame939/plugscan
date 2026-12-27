@@ -8,7 +8,9 @@ import { deobfuscate } from './deob/index.js';
 import type { DeobContext } from './deob/context.js';
 import { RULES, type Rule } from './rules/index.js';
 import type { Emit, Facts } from './rules/types.js';
-import { netCall } from './rules/net.js';
+import { netCall, netHost, sendsToDiscord } from './rules/net.js';
+import { WEBHOOK } from './rules/ps002-webhook.js';
+import { reaches, sentWith } from './flow.js';
 import { describe, groupOf, layerOf } from './rules/util.js';
 import { score } from './score.js';
 import { VERSION } from './version.js';
@@ -61,12 +63,16 @@ class LineMap {
 const FS_WRITE = /^mod:(fs|original-fs|fs\/promises|fs-extra|graceful-fs)(\.promises)?\.(writeFile|writeFileSync|appendFile|appendFileSync|rename|renameSync|unlink|unlinkSync|rm|rmSync|rmdir|rmdirSync|copyFile|copyFileSync|createWriteStream|cp|cpSync|outputFile|outputFileSync|remove|removeSync|symlink|symlinkSync)$/;
 
 function collectFacts(ast: t.File): Facts {
-  const facts: Facts = { net: [], netGroups: new Set(), fsWrites: [] };
+  const facts: Facts = { net: [], netGroups: new Set(), remote: new Set(), fsWrites: [] };
   traverse(ast, {
+    NewExpression(p) {
+      const c = p.node.callee;
+      if (c.type === 'Identifier' && (c.name === 'XMLHttpRequest' || c.name === 'WebSocket') && !p.scope.hasBinding(c.name, true)) facts.remote.add(p.node);
+    },
     'CallExpression|OptionalCallExpression'(p) {
       const path = p as NodePath<t.CallExpression>;
       const c = netCall(path);
-      if (c) { facts.net.push(c); facts.netGroups.add(groupOf(path)); }
+      if (c) { facts.net.push(c); facts.netGroups.add(groupOf(path)); facts.remote.add(path.node); }
       const api = describe(path.get('callee') as NodePath);
       const m = FS_WRITE.exec(api);
       if (m) {
@@ -76,6 +82,33 @@ function collectFacts(ast: t.File): Facts {
     },
   });
   return facts;
+}
+
+/** Pairs of findings (token read, send) where the token was followed into the request. */
+function tokenFlows(findings: Finding[], nodes: Map<string, t.Node>, facts: Facts, emitSend: ((p: NodePath, e: Emit) => void) | null): Array<[string, string]> {
+  const reads = new Map<t.Node, string>();
+  const lookups = new Map<t.Node, string>();
+  for (const f of findings) {
+    const node = nodes.get(f.id);
+    if (f.ruleId === 'PS001' && node) (f.tags?.includes('lookup') ? lookups : reads).set(node, f.id);
+  }
+  // The module a lookup finds holds more than the token, so it only counts when nothing reads the token itself.
+  const sources = reads.size ? reads : lookups;
+  if (!sources.size) return [];
+  const known = new Set(sources.keys());
+  const flows: Array<[string, string]> = [];
+  for (const c of facts.net) {
+    const webhook = c.url !== null && WEBHOOK.test(c.url);
+    if (!webhook && sendsToDiscord(c)) continue;
+    let hit: t.Node | null = null;
+    for (const p of sentWith(c)) if ((hit = reaches(p, known, facts.remote))) break;
+    if (!hit) continue;
+    const isSend = (f: Finding) => (webhook ? f.ruleId === 'PS002' : f.ruleId === 'PS003' && nodes.get(f.id) === c.path.node);
+    if (!webhook && !findings.some(isSend) && netHost(c)) emitSend?.(c.path, { severity: 'info', reason: `Sends data with ${c.api} to ${netHost(c)}` });
+    const send = findings.find(isSend);
+    if (send) flows.push([sources.get(hit)!, send.id]);
+  }
+  return flows;
 }
 
 function sha256(text: string): string {
@@ -183,41 +216,41 @@ function scanJs(text: string, report: Report, opts: ScanOptions): string | null 
     if (!groupIds.has(g)) groupIds.set(g, `g${groupIds.size}`);
     return groupIds.get(g)!;
   };
-  for (const rule of selectRules('js', opts.rules)) {
-    rule.runJs?.({
-      kind: 'js',
-      ast: useAst,
-      originalSource: text,
-      deob: deob.ctx as DeobContext,
-      facts,
-      emit(path: NodePath | null, e: Emit, at?: { line: number; column: number }) {
-        let original: Finding['original'];
-        let cleaned: Finding['cleaned'] = null;
-        let layer = 0;
-        let group = 'program';
-        if (path && path.node.loc) {
-          const cl = path.node.loc.start;
-          const o = mapped ? map.lookup(cl.line, cl.column) : { line: cl.line, column: cl.column };
-          original = { line: o.line, column: o.column, snippet: snippet(origLines, o.line, o.column) };
-          if (mapped && deob.ctx.touchedLines.has(o.line)) cleaned = { line: cl.line, snippet: snippet(cleanLines, cl.line, cl.column) };
-          layer = layerOf(path);
-          group = gid(groupOf(path));
-        } else {
-          const o = at ?? { line: 1, column: 0 };
-          original = { line: o.line, column: o.column, snippet: snippet(origLines, o.line, o.column) };
-        }
-        // One finding per rule per original spot and reason.
-        if (report.findings.some((f) => f.ruleId === rule.id && f.original.line === original.line &&
-            f.original.column === original.column && f.reason === e.reason)) return;
-        report.findings.push({
-          id: `f${++n}`, ruleId: rule.id, severity: e.severity, capability: rule.capability, reason: e.reason,
-          layer, original, cleaned, group, tags: e.tags,
-        });
-      },
+  const nodes = new Map<string, t.Node>(); // finding id -> where it is in the cleaned code
+  const emitFor = (rule: Rule) => (path: NodePath | null, e: Emit, at?: { line: number; column: number }): void => {
+    let original: Finding['original'];
+    let cleaned: Finding['cleaned'] = null;
+    let layer = 0;
+    let group = 'program';
+    if (path && path.node.loc) {
+      const cl = path.node.loc.start;
+      const o = mapped ? map.lookup(cl.line, cl.column) : { line: cl.line, column: cl.column };
+      original = { line: o.line, column: o.column, snippet: snippet(origLines, o.line, o.column) };
+      if (mapped && deob.ctx.touchedLines.has(o.line)) cleaned = { line: cl.line, snippet: snippet(cleanLines, cl.line, cl.column) };
+      layer = layerOf(path);
+      group = gid(groupOf(path));
+    } else {
+      const o = at ?? { line: 1, column: 0 };
+      original = { line: o.line, column: o.column, snippet: snippet(origLines, o.line, o.column) };
+    }
+    // One finding per rule per original spot and reason.
+    if (report.findings.some((f) => f.ruleId === rule.id && f.original.line === original.line &&
+        f.original.column === original.column && f.reason === e.reason)) return;
+    const id = `f${++n}`;
+    if (path) nodes.set(id, path.node);
+    report.findings.push({
+      id, ruleId: rule.id, severity: e.severity, capability: rule.capability, reason: e.reason,
+      layer, original, cleaned, group, tags: e.tags,
     });
+  };
+  const rules = selectRules('js', opts.rules);
+  for (const rule of rules) {
+    rule.runJs?.({ kind: 'js', ast: useAst, originalSource: text, deob: deob.ctx as DeobContext, facts, emit: emitFor(rule) });
   }
+  const ps003 = rules.find((r) => r.id === 'PS003');
+  const flows = tokenFlows(report.findings, nodes, facts, ps003 ? emitFor(ps003) : null);
   const downloads = facts.net.map((c) => ({ line: mapped && c.path.node.loc ? map.lookup(c.path.node.loc.start.line, c.path.node.loc.start.column).line : c.path.node.loc?.start.line ?? 0, group: gid(groupOf(c.path)) }));
-  const s = score({ findings: report.findings, issues: floorIssues(), downloads });
+  const s = score({ findings: report.findings, issues: floorIssues(), downloads, flows });
   report.verdict = s.verdict;
   report.combinations = s.combinations;
   if (report.issues.some((i) => i.kind === 'parse-error')) report.analysisComplete = false;
