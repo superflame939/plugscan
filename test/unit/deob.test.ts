@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { clean } from '../helpers.js';
+import { clean, scanJs } from '../helpers.js';
+import { rc4 } from '../../src/deob/rc4.js';
+import { mixedTable } from '../string-table.js';
 import { parseJs } from '../../src/parse/js.js';
 import { deobfuscate } from '../../src/deob/index.js';
 
@@ -46,7 +48,7 @@ describe('D3 constant folding', () => {
 
 describe('D4 string-array unpacking', () => {
   const fx = (name: string) => readFileSync(new URL(`../fixtures/inert/${name}.fixture.txt`, import.meta.url), 'utf8');
-  for (const name of ['obf-plain', 'obf-base64-wrappers']) {
+  for (const name of ['obf-plain', 'obf-base64-wrappers', 'obf-rc4']) {
     it(`unpacks ${name} and removes the table`, () => {
       const out = clean(fx(name));
       expect(out).toContain('getToken');
@@ -54,12 +56,42 @@ describe('D4 string-array unpacking', () => {
       expect(out).not.toMatch(/function _0x[0-9a-f]+\(\)\s*\{\s*const/);
     });
   }
-  it('marks rc4 tables unresolved instead of guessing', () => {
-    const src = fx('obf-rc4');
-    const { ast } = parseJs(src);
-    const r = deobfuscate(ast!, src);
-    expect(r.stats.stringTablesUnresolved).toBe(1);
-    expect(r.stats.unresolved).toBeGreaterThan(0);
+  it('rc4 matches a published test vector', () => {
+    expect(Buffer.from(rc4('Plaintext', 'Key'), 'latin1').toString('hex')).toBe('bbf316e8d940af0ad3');
+  });
+
+  const stats = (src: string) => deobfuscate(parseJs(src).ast!, src).stats;
+  it('reads a table that mixes base64 and rc4 decoders, through a wrapper', () => {
+    const { source } = mixedTable();
+    const out = clean(source);
+    expect(out).toContain('getToken');
+    expect(out).toContain('"https://example.invalid/c"');
+    expect(out).not.toContain('_0xaa01');
+    expect(stats(source).stringTablesUnresolved).toBe(0);
+    expect(scanJs(source).verdict).toBe('dangerous');
+  });
+  it('does the same inside an outer function', () => {
+    const { source } = mixedTable();
+    expect(clean(`(function (e) { function run(x) { ${source} } run(e); })(1);`)).toContain('"https://example.invalid/c"');
+  });
+  it('leaves the table alone when the checksum never matches', () => {
+    const { source, target } = mixedTable();
+    const src = source.replace(`_0xaa01, ${target}`, `_0xaa01, ${target + 1}`);
+    expect(src).not.toBe(source);
+    expect(stats(src).stringTablesUnresolved).toBe(1);
+    expect(clean(src)).not.toContain('example.invalid');
+  });
+  it('reports calls whose key is only known at run time', () => {
+    const { source } = mixedTable();
+    const s = stats(`${source}\nf(_0xb002(0x67, someKey));`);
+    expect(s.stringTablesUnresolved).toBe(1);
+  });
+  it('stops decoding huge tables instead of hanging', () => {
+    const { source } = mixedTable('A'.repeat(1_000_000));
+    const calls = Array.from({ length: 200 }, (_, i) => `_0xb002(0x6b, "k${i}")`).join(',');
+    const t0 = Date.now();
+    expect(stats(`${source}\nf(${calls});`).stringTablesUnresolved).toBe(1);
+    expect(Date.now() - t0).toBeLessThan(20_000);
   });
 });
 

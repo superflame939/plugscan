@@ -5,7 +5,7 @@ import * as t from '@babel/types';
 import { traverse, generate, type NodePath } from '../../babel.js';
 import { type DeobContext, keepLoc } from '../context.js';
 import { evalConst } from '../const.js';
-import { type Encoding, type Resolver, type Wrapper, STEP_CAP, evalWith, resolveCall, rotateUntil } from '../interp.js';
+import { type Decoder, type Resolver, type Wrapper, DECODE_CAP, STEP_CAP, resolveCall, rotateUntil } from '../interp.js';
 
 interface Candidate {
   name: string; // function returning the array, or the array variable itself
@@ -62,26 +62,31 @@ function findCandidates(ast: t.File): Candidate[] {
 
 interface DecoderInfo {
   name: string;
-  offset: number;
-  encoding: Encoding | 'rc4';
+  how: Decoder;
+  /** The function shifts its index first (i = i - 0x74), as every obfuscator.io decoder does. */
+  shifts: boolean;
   path: NodePath;
 }
 
-function findDecoder(ast: t.File, table: Candidate): DecoderInfo | null {
-  let found: DecoderInfo | null = null;
+/** The functions that read the table. With mixed encodings there is one decoder per encoding. */
+function findDecoders(ast: t.File, table: Candidate): DecoderInfo[] {
+  const found: DecoderInfo[] = [];
+  let around: DecoderInfo | null = null; // a function the table sits inside, such as a bundle's outer one
   const consider = (name: string, fnNode: t.Function, path: NodePath) => {
-    if (found || name === table.name) return;
+    if (name === table.name || found.some((d) => d.name === name)) return;
     const code = generate(fnNode).code;
     if (!new RegExp(`\\b${table.name}\\b`).test(code)) return;
     if (!/\[\s*[\w$]+\s*\]/.test(code)) return;
     let offset = 0;
     const m = /([\w$]+)\s*=\s*\1\s*-\s*(0x[0-9a-fA-F]+|\d+)/.exec(code) ?? /([\w$]+)\s*-=\s*(0x[0-9a-fA-F]+|\d+)/.exec(code);
     if (m) offset = Number(m[2]);
-    let encoding: DecoderInfo['encoding'] = 'plain';
+    let encoding: Decoder['encoding'] = 'plain';
     if (code.includes('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=')) {
       encoding = /0x100|256/.test(code) && /\^/.test(code) ? 'rc4' : 'base64';
     }
-    found = { name, offset, encoding, path };
+    const info = { name, how: { offset, encoding }, shifts: m !== null, path };
+    if (table.path.findParent((p) => p.node === fnNode)) around ??= info;
+    else found.push(info);
   };
   traverse(ast, {
     FunctionDeclaration(path) {
@@ -94,12 +99,14 @@ function findDecoder(ast: t.File, table: Candidate): DecoderInfo | null {
       }
     },
   });
-  return found;
+  const sure = found.filter((d) => d.shifts);
+  if (sure.length) return sure;
+  return found.length ? found.slice(0, 1) : around ? [around] : [];
 }
 
 /** Names that are plain aliases of a decoder (const _0x11 = _0x3c4d) and wrapper functions. */
-function collectAliases(ast: t.File, decoder: string): { decoders: Set<string>; wrappers: Map<string, Wrapper> } {
-  const decoders = new Set([decoder]);
+function collectAliases(ast: t.File, found: DecoderInfo[]): { decoders: Map<string, Decoder>; wrappers: Map<string, Wrapper> } {
+  const decoders = new Map(found.map((d) => [d.name, d.how]));
   const wrappers = new Map<string, Wrapper>();
   const known = (n: string) => decoders.has(n) || wrappers.has(n);
   const asWrapper = (fn: t.Function): Wrapper | null => {
@@ -119,7 +126,7 @@ function collectAliases(ast: t.File, decoder: string): { decoders: Set<string>; 
         if (id.type !== 'Identifier' || !init || known(id.name)) return;
         if (init.type === 'Identifier' && known(init.name)) {
           if (wrappers.has(init.name)) wrappers.set(id.name, wrappers.get(init.name)!);
-          else decoders.add(id.name);
+          else decoders.set(id.name, decoders.get(init.name)!);
           added++;
         } else if (init.type === 'FunctionExpression' || init.type === 'ArrowFunctionExpression') {
           const w = asWrapper(init);
@@ -211,28 +218,26 @@ export function d4StringArray(ast: t.File, ctx: DeobContext): number {
   for (const table of findCandidates(ast)) {
     if (ctx.seenTables.has(table.name)) continue;
     const info = { name: table.name, line: table.node.loc?.start.line ?? 0, column: table.node.loc?.start.column ?? 0 };
-    const dec = findDecoder(ast, table);
-    if (!dec) { ctx.seenTables.add(table.name); ctx.stringTables.push({ ...info, resolved: false, reason: 'no decoder found' }); continue; }
-    if (dec.encoding === 'rc4') { ctx.seenTables.add(table.name); ctx.stringTables.push({ ...info, resolved: false, reason: 'rc4-encoded table (not supported in v1)' }); continue; }
-    const { decoders, wrappers } = collectAliases(ast, dec.name);
+    const found = findDecoders(ast, table);
+    if (!found.length) { ctx.seenTables.add(table.name); ctx.stringTables.push({ ...info, resolved: false, reason: 'no decoder found' }); continue; }
+    const { decoders, wrappers } = collectAliases(ast, found);
     const r: Resolver = {
-      table: { strings: [...table.strings], offset: dec.offset, encoding: dec.encoding },
-      decoders, wrappers, budget: { steps: STEP_CAP },
+      strings: [...table.strings],
+      decoders, wrappers, budget: { steps: STEP_CAP, chars: DECODE_CAP },
     };
     const rot = findRotation(ast, table);
     let ok = true;
     if (rot.kind === 'checksum') ok = rotateUntil(r, rot.expr, rot.target);
     else if (rot.kind === 'count') {
-      const k = rot.n % r.table.strings.length;
-      for (let i = 0; i < k; i++) r.table.strings.push(r.table.strings.shift()!);
+      const k = rot.n % r.strings.length;
+      for (let i = 0; i < k; i++) r.strings.push(r.strings.shift()!);
     } else if (rot.kind === 'unknown') ok = false;
     ctx.seenTables.add(table.name);
     if (!ok) { ctx.stringTables.push({ ...info, resolved: false, reason: 'rotation loop not understood' }); continue; }
 
     let replaced = 0;
     let failed = 0;
-    const machineryFns = new Set<t.Node>([dec.path.node, ...[...wrappers.values()].map((w) => w.node)]);
-    if (dec.path.isVariableDeclarator() && dec.path.node.init) machineryFns.add(dec.path.node.init);
+    const machineryFns = new Set<t.Node>([...found.map((d) => d.path.node), ...[...wrappers.values()].map((w) => w.node)]);
     traverse(ast, {
       CallExpression: {
         exit(path) {
@@ -255,15 +260,14 @@ export function d4StringArray(ast: t.File, ctx: DeobContext): number {
         },
       },
     });
-    void evalWith;
     total += replaced;
     ctx.stringTables.push({ ...info, resolved: failed === 0, reason: failed ? `${failed} decoder calls not resolved` : undefined });
     if (failed === 0) {
       // Remove the machinery once nothing outside it refers to the decoder any more.
-      const machinery: NodePath[] = [table.path, dec.path];
+      const machinery: NodePath[] = [table.path, ...found.map((d) => d.path)];
       if (rot.kind !== 'none') machinery.push(rot.path);
       const nodes = machinery.map((p) => p.node);
-      const names = [table.name, ...decoders, ...wrappers.keys()];
+      const names = [table.name, ...decoders.keys(), ...wrappers.keys()];
       if (!names.some((nm) => referencedOutside(ast, nm, nodes.concat(aliasNodes(ast, names))))) {
         for (const p of machinery) removeStatementOf(p);
         removeAliases(ast, names);

@@ -95,8 +95,9 @@
     {
       "file": "obf-rc4.fixture.txt",
       "type": "bd-plugin",
-      "verdict": "suspicious",
+      "verdict": "dangerous",
       "rules": [
+        "PS001",
         "PS007"
       ]
     },

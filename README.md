@@ -23,13 +23,13 @@ Full descriptions: [docs/rules.md](docs/rules.md).
 
 1. Parses the file into a syntax tree (Babel for plugins, PostCSS for themes). Nothing is executed.
 2. Deobfuscates common tricks in seven passes, repeated until nothing changes (at most 10 rounds):
-   escaped literals, `String.fromCharCode` / `atob` / base64 buffers, constant folding, obfuscator.io string tables (plain, base64 and wrapper modes), proxy objects, dead branches, and `eval` / `Function` strings (up to 3 layers). Every rewrite keeps the original line, so each finding points at the real code.
+   escaped literals, `String.fromCharCode` / `atob` / base64 buffers, constant folding, obfuscator.io string tables (plain, base64, RC4 and wrapper modes), proxy objects, dead branches, and `eval` / `Function` strings (up to 3 layers). Every rewrite keeps the original line, so each finding points at the real code.
 3. Runs the detection rules on the cleaned code.
 4. Gives a verdict of **clean**, **suspicious** or **dangerous**, with the original line and the cleaned line for each finding. Risky combinations weigh the most: a token read plus a data send, a shell launch plus a download, or a webhook that only appears after unscrambling is **dangerous**.
 
 **"Clean" only means nothing known was found.** It is not a guarantee that a plugin is safe.
 
-The string-table unpacker uses a small interpreter written for this tool. It understands array literals, `push`/`shift`, `parseInt`, arithmetic and string indexing, with a cap of 100,000 steps, and has no access to globals, `require`, timers, the network or the file system. Anything outside that subset is reported as unresolved, which raises the verdict to at least suspicious. plugscan's own source never calls `eval`, `Function`, `vm` or `child_process`; CI fails if it does.
+The string-table unpacker uses a small interpreter written for this tool. It understands array literals, `push`/`shift`, `parseInt`, arithmetic, string indexing and the tables' own base64 and RC4 encodings, with a cap of 100,000 steps, and has no access to globals, `require`, timers, the network or the file system. Anything outside that subset is reported as unresolved, which raises the verdict to at least suspicious. plugscan's own source never calls `eval`, `Function`, `vm` or `child_process`; CI fails if it does.
 
 ### How it differs from webcrack and synchrony
 
@@ -93,7 +93,7 @@ They were written from public reports and tested on hand-made samples, not on re
 - Static only: code a plugin downloads at run time is never seen, only the download itself.
 - Rules find known patterns. New tricks get past them.
 - Data flow is coarse: two findings in one function or callback chain count as linked even if the values never meet.
-- RC4-encoded string tables, control-flow flattening and VM-based obfuscators are not undone; they show up as PS007 and unresolved spots.
+- Control-flow flattening and VM-based obfuscators are not undone; they show up as PS007 and unresolved spots.
 - Libraries that compile code at run time (for example Vue's template compiler) are reported as suspicious.
 
 ## Safety
